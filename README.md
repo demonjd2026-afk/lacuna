@@ -94,7 +94,7 @@ PDFs, letters and closure dates stay on your device. So do messages you paste in
 ## Security
 
 - Every page has a content policy that blocks scripts from anywhere else. Your browser makes no requests to other sites; the models it runs are in this repo.
-- Sign-ups accept same-site requests only, are limited to 10 a minute, and use bound database queries.
+- Sign-ups accept same-site requests only, have an exact daily limit per visitor, and use bound database queries. The limit is kept in one of 65,536 shared buckets for the day, so no address is stored.
 - `npm audit` reports no known vulnerabilities as of 30 December 2026.
 
 ## Licence

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { body, cleanEmail, json } from '../../server/http';
+import { allow, body, cleanEmail, json } from '../../server/http';
 import issuers from '../../data/issuers.json';
 export const prerender = false;
 const known = new Set(issuers.map((i) => i.id));
@@ -14,6 +14,7 @@ export const POST: APIRoute = async ({ request }) => {
   const email = cleanEmail(b.email), issuer = String(b.issuer ?? '');
   if (!email) return json(400, { message: 'Enter an email address like you@example.com.' });
   if (!known.has(issuer)) return json(400, { message: 'Choose an issuer from the scoreboard first.' });
+  if (!(await allow(env.DB, 'watch', ip, 12))) return json(429, { message: 'That is a lot of sign-ups for one day. Try again tomorrow.' });
   await env.DB.prepare('INSERT INTO watchers (email, issuer) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(email, issuer).run();
   return json(200, { message: 'You are on the list.' });
 };

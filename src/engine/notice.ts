@@ -26,11 +26,11 @@ const same = (a: string, b: string) => /%|cent/i.test(a) === /%|cent/i.test(b);
 export function amounts(s: string): { from?: string; to?: string } {
   const pair = (re: string, flip = false) => { const m = s.match(new RegExp(re, 'i')); return m && same(m[1], m[2]) ? (flip ? { from: m[2], to: m[1] } : { from: m[1], to: m[2] }) : null; };
   const one = s.match(new RegExp(MONEY, 'i'));
-  return pair(`from\\s+(${MONEY})[^.;]{0,40}?\\bto\\s+(${MONEY})`) ?? pair(`(${MONEY})\\s*(?:\\+\\s*gst\\s*)?\\(?(?:earlier|previously|currently|existing|instead of|up from|against)[^\\d₹]{0,14}(${MONEY})`, true) ?? pair(`to\\s+(${MONEY})[^.;]{0,20}?\\bfrom\\s+(${MONEY})`, true) ?? (one ? { to: one[0] } : {});
+  return pair(`from\\s+(${MONEY})[^.;]{0,40}?\\bto\\s+(${MONEY})`) ?? pair(`(${MONEY})\\s*(?:\\+\\s*gst\\s*)?\\(?[^\\d₹.;]{0,24}?(?:earlier|previously|currently|existing|instead of|up from|against|pehle)[^\\d₹]{0,14}(${MONEY})`, true) ?? pair(`to\\s+(${MONEY})[^.;]{0,20}?\\bfrom\\s+(${MONEY})`, true) ?? (one ? { to: one[0] } : {});
 }
 const CHARGE = /\b(?:fees?|charges?|finance charge|interest rate|mark-?up|surcharge|penalty|apr)\b/i;
 const BENEFIT = /\b(?:reward|points?|cash-?back|\w*points|lounge|vouchers?|insurance|cover|milestone|miles|neucoins?|benefits?|offer|waiver|waived)\b/i;
-const MOVE = /\b(?:revis\w*|increas\w*|hik\w*|rais\w*|chang\w*|introduc\w*|levied|levy|will (?:now )?(?:be (?:charged|applicable|payable|levied)|attract|apply|incur)|new (?:fee|charge)|from|w\.?e\.?f|effective|earlier)\b/i;
+const MOVE = /\b(?:revis\w*|increas\w*|hik\w*|rais\w*|chang\w*|introduc\w*|levied|levy|will (?:now )?(?:be (?:charged|applicable|payable|levied)|attract|apply|incur)|new (?:fee|charge)|from|w\.?e\.?f|effective|earlier|instead of|ho ja(?:ye|e)ga|lagega|badh\w*)\b/i;
 const CUT = /\b(?:discontinu\w*|withdraw\w*|reduc\w*|remov\w*|end(?:s|ed)?|stop\w*|no longer|cap(?:ped)?|not (?:be )?(?:eligible|earn)|revis\w*|chang\w*|increas\w*)\b/i;
 const DOWN = /\b(?:reduc\w*|lower\w*|decreas\w*|waiv\w*|cut)\b/i;
 const ADVERT = /\b(?:avail|apply now|congratulations|pre-?approved|lifetime free|convert|pay your bill|payment (?:of|received)|thank you for)\b/i;

@@ -11,6 +11,7 @@ const cases: [string, string, ReturnType<typeof judge>, string?][] = [
   ['revised, no detail', 'Dear Cardholder, the schedule of charges for your IndusInd Bank Credit Card is being revised effective 15 Jan 2027. Visit indusind.bank.in for details.', 'maybe', '2027-01-15'],
   ['rewards cut', 'From 1 January 2027, 3% CashPoints on PayZapp transactions will be discontinued on your HDFC Bank UPI RuPay Credit Card.', 'benefit', '2027-01-01'],
   ['lounge', 'Complimentary airport lounge access on your IDFC FIRST card will end on 31 January 2027.', 'benefit', '2027-01-31'],
+  ['Hinglish', 'Aapke Axis Bank card ka annual fee 1 April 2027 se Rs 1,499 ho jayega, pehle Rs 999 tha.', 'free-exit', '2027-04-01'],
   ['ordinary alert', 'Rs 1,250.00 spent on your Axis Bank Credit Card ending 4321 at SWIGGY on 28-12-26. Not you? Call 18004030.', 'unclear'],
   ['bill', 'Your SBI Card statement is ready. Total due Rs 8,450, minimum due Rs 423. Pay by 12 Jan 2027.', 'unclear'],
   ['scam: otp', 'HDFC Bank: Annual fee of Rs 4,999 will be charged today. To cancel, share your OTP and card number immediately.', 'scam'],
