@@ -116,6 +116,17 @@ function find(pages: string[], res: RegExp[], veto?: RegExp) {
   return null;
 }
 
+/** A sentence can start on one page and end on the next, so look across each page break too. */
+function findAcrossBreaks(pages: string[], res: RegExp[], veto?: RegExp) {
+  for (let i = 0; i < pages.length - 1; i++) {
+    if (!pages[i] || !pages[i + 1]) continue;
+    const tail = pages[i].slice(-400);
+    const hit = find([`${tail} ${pages[i + 1].slice(0, 400)}`], res, veto);
+    if (hit) return { page: i + 1, quote: hit.quote };
+  }
+  return null;
+}
+
 export function read(rawPages: string[]): Report {
   const pages = rawPages.map(normalise);
   const counts = pages.map((p) => (p ? p.split(' ').length : 0));
@@ -125,9 +136,9 @@ export function read(rawPages: string[]): Report {
   const all = pages.join(' ');
   const hits = (Object.keys(PATTERNS) as RuleId[]).map((ruleId): Hit => {
     const { stated, partial, veto } = PATTERNS[ruleId];
-    const s = find(pages, stated, veto);
+    const s = find(pages, stated, veto) ?? findAcrossBreaks(pages, stated, veto);
     if (s) return { ruleId, verdict: 'stated', ...s };
-    const p = partial && find(pages, partial, veto);
+    const p = partial && (find(pages, partial, veto) ?? findAcrossBreaks(pages, partial, veto));
     if (p) return { ruleId, verdict: 'partial', ...p };
     return { ruleId, verdict: 'missing' };
   });

@@ -62,7 +62,7 @@ describe.runIf(existsSync(DIR))('engine against the published answers', () => {
       for (const h of r.hits) {
         total++; const want = (i.findings as any)[h.ruleId].verdict;
         if (want === h.verdict) same++; else diff.push(`${i.id}/${h.ruleId}: want ${want}, got ${h.verdict} p${h.page} ${h.quote ?? ''}`);
-        if (h.quote) expect(quoteIsOnPage(h.quote.replace('…', ''), pages[h.page! - 1])).toBe(true);
+        if (h.quote) expect(quoteIsOnPage(h.quote.replace('…', ''), pages[h.page! - 1] + ' ' + (pages[h.page!] ?? ''))).toBe(true);
       }
       expect(r.looksLikeCardTerms).toBe(true);
     }

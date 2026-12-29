@@ -34,7 +34,7 @@ Read on 29 December 2026, across 277 pages.
 ## What it does
 
 - **Scoreboard.** Every issuer against every point. Select a mark to see the quote and open the page.
-- **Check my card.** Drop in any card's terms PDF. It is read inside your browser and never uploaded.
+- **Check my card.** Drop in any card's terms PDF. It is read inside your browser and never uploaded. No PDF to hand? **Try a sample** uses a made-up card.
 - **Exit desk.** Writes a closure letter that quotes the right paragraph, then counts seven working days and the ₹500 a day due after that.
 - **Watch list.** Leave an email to hear when an issuer's terms change. Sign-ups are open; alerts are not running yet.
 

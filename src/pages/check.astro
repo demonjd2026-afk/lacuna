@@ -9,7 +9,7 @@ const rules = RULES.map(({ id, title, gives, basis }) => ({ id, title, gives, ba
     <div class="drop" id="drop">
       <input type="file" id="file" accept="application/pdf,.pdf" class="vh" />
       <svg viewBox="0 0 120 150" aria-hidden="true"><path d="M10 6h72l28 28v110H10z" fill="#f0effb"/><path d="M82 6v28h28" fill="var(--rule)"/><g stroke="#a9a7d6" stroke-width="4" stroke-linecap="round"><path d="M24 50h72M24 64h72M24 78h16M80 78h16M24 92h12M84 92h12M24 106h16M80 106h16M24 122h72"/></g><circle cx="60" cy="92" r="19" fill="#000" stroke="#ff8238" stroke-width="4"/></svg>
-      <div><label for="file" class="btn">Choose a PDF</label><p class="soft">or drop it anywhere in this box. Up to 25 MB.</p><p id="msg" role="status"></p></div>
+      <div><label for="file" class="btn">Choose a PDF</label><button class="btn quiet" id="sample">Try a sample</button><p class="soft">You can also drop a PDF anywhere in this box, up to 25 MB. The sample is a made-up card, so you can see how this works.</p><p id="msg" role="status"></p></div>
       <ul class="looks">{rules.map((r) => <li>{r.title}</li>)}</ul>
     </div>
   </section>
@@ -33,7 +33,7 @@ const rules = RULES.map(({ id, title, gives, basis }) => ({ id, title, gives, ba
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const drop = $('#drop'), file = $<HTMLInputElement>('#file'), msg = $('#msg'); let pages: string[] = [], report: Report, pdf: any, label = '', drawn: number[] = [];
   const make = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
-  async function run(f?: File) {
+  async function run(f?: File, sample = false) {
     if (!f) return;
     if (f.size > 25e6) { msg.textContent = 'That file is over 25 MB. Try the plain terms PDF instead of a scanned one.'; return; }
     msg.textContent = 'Reading the document';
@@ -45,10 +45,10 @@ const rules = RULES.map(({ id, title, gives, basis }) => ({ id, title, gives, ba
     report = read(pages);
     if (report.words < 200) { msg.textContent = 'This PDF is made of pictures, so there is no text to read. Look for a version where you can select the words.'; return; }
     if (!report.looksLikeCardTerms) { msg.textContent = 'This does not look like credit card terms. Look for a PDF called “Most Important Terms and Conditions” or “MITC”.'; return; }
-    label = f.name;
+    label = sample ? 'Made-up sample card' : f.name;
     const { drawnPages } = await import('../scripts/ocr');
     drawn = await drawnPages(pdf, pages).catch(() => []);
-    msg.textContent = ''; show(); count();
+    msg.textContent = ''; show(); if (!sample) count();
   }
   function count() { fetch('/api/count', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"event":"check"}' }).catch(() => {}); }
   function show(twice = false) {
@@ -69,6 +69,14 @@ const rules = RULES.map(({ id, title, gives, basis }) => ({ id, title, gives, ba
     $('#look').hidden = !gaps.length; $('#lookmsg').textContent = '';
     $('#title').focus({ preventScroll: true }); $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  $('#sample').addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement; b.disabled = true;
+    try {
+      const res = await fetch('/sample-card-terms.pdf'); if (!res.ok) throw 0;
+      await run(new File([await res.blob()], 'sample-card-terms.pdf'), true);
+    } catch { msg.textContent = 'The sample could not load. Check your connection and try again.'; }
+    b.disabled = false;
+  });
   file.addEventListener('change', () => run(file.files?.[0]));
   for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
   for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); });
