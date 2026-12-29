@@ -4,6 +4,6 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  "d1_databases": [{ "binding": "DB", "database_name": "lacuna", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "lacuna", "database_id": "5623d7ce-c2ba-46c9-8191-e843df42c0bd", "migrations_dir": "migrations" }],
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } }]
 }
