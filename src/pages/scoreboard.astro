@@ -1,0 +1,36 @@
+---
+import Page from '../layouts/Page.astro';
+import PunchCard from '../components/PunchCard.astro';
+import { issuers, totals } from '../data';
+import { RULES } from '../data/rules';
+const n = (id: string) => issuers.filter((i) => (i.findings as any)[id].verdict === 'missing').length;
+---
+<Page title="Scoreboard: what Indian card terms leave out | Lacuna" description={`${totals.missing} of ${totals.checks} RBI points are missing from the card terms of ${issuers.length} issuers. Compare them, with a page for every claim.`}>
+  <section class="pad" style="padding-top:clamp(28px,4vw,56px)">
+    <div class="wrap">
+      <div class="head">
+        <h1 style="font-size:clamp(2.3rem,5vw,4.4rem)">Ten points, {issuers.length} issuers, {totals.missing} holes</h1>
+        <p class="soft">We looked for ten things RBI’s card rules give you, or say card terms should contain. A hole means that issuer’s Most Important Terms and Conditions do not mention it.</p>
+      </div>
+      <PunchCard />
+    </div>
+  </section>
+  <section class="wrap">
+    <h2>What we looked for</h2>
+    <ol class="rules">
+      {RULES.map((r) => (
+        <li>
+          <h3>{r.title}</h3>
+          <div><p>{r.gives}</p><p class="soft">{r.why}</p></div>
+          <p class="soft meta">{r.basis === 'contents' ? 'RBI says card terms should contain this.' : 'A right you hold. The terms do not have to repeat it.'} Left out by {n(r.id)} of {issuers.length}.</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Page>
+<style>
+  .rules { list-style: none; margin-top: 34px; }
+  .rules li { display: grid; grid-template-columns: 1.1fr 1.6fr 1fr; gap: 12px 40px; padding: 26px 0; border-top: 1px solid var(--line); }
+  .rules p + p { margin-top: 8px; } .meta { font-size: .95rem; }
+  @media (max-width: 860px) { .rules li { grid-template-columns: 1fr; } }
+</style>

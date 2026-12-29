@@ -1,0 +1,114 @@
+---
+import Page from '../layouts/Page.astro';
+import { RULES } from '../data/rules';
+const rules = RULES.map(({ id, title, gives, basis }) => ({ id, title, gives, basis }));
+---
+<Page title="Check my card’s terms | Lacuna" description="Drop in any Indian credit card’s terms PDF. Lacuna finds what it leaves out, in your browser, without uploading it.">
+  <section class="wrap top-pad">
+    <div class="head"><h1>Check the card in your wallet</h1><p class="soft">Find your card’s Most Important Terms and Conditions on the issuer’s website, save the PDF and drop it here. It is read inside your browser and never uploaded.</p></div>
+    <div class="drop" id="drop">
+      <input type="file" id="file" accept="application/pdf,.pdf" class="vh" />
+      <svg viewBox="0 0 120 150" aria-hidden="true"><path d="M10 6h72l28 28v110H10z" fill="#f0effb"/><path d="M82 6v28h28" fill="var(--rule)"/><g stroke="#a9a7d6" stroke-width="4" stroke-linecap="round"><path d="M24 50h72M24 64h72M24 78h16M80 78h16M24 92h12M84 92h12M24 106h16M80 106h16M24 122h72"/></g><circle cx="60" cy="92" r="19" fill="#000" stroke="#ff8238" stroke-width="4"/></svg>
+      <div><label for="file" class="btn">Choose a PDF</label><p class="soft">or drop it anywhere in this box. Up to 25 MB.</p><p id="msg" role="status"></p></div>
+      <ul class="looks">{rules.map((r) => <li>{r.title}</li>)}</ul>
+    </div>
+  </section>
+  <section class="wrap result" id="result" hidden aria-live="polite">
+    <div class="note sheet">
+      <h2 id="title" tabindex="-1"></h2><p class="soft" id="meta"></p><p id="warn"></p>
+      <div id="rows"></div>
+      <div class="second" id="twice"><div><h3>Read it a second way</h3><p class="soft" id="why"></p></div><button class="btn onpaper" id="ocr">Read the pages as pictures</button></div>
+      <p id="ocrmsg" role="status"></p>
+      <div class="second"><div><h3>Worried we missed something?</h3><p class="soft">An open model from Hugging Face can read for meaning, not just wording. It also runs in your browser. It shows you the closest passage and lets you judge.</p></div><button class="btn onpaper" id="look">Look again by meaning</button></div>
+      <p id="lookmsg" role="status"></p>
+    </div>
+    <div class="row after"><a class="btn" href="/exit">Write my exit letter</a><button class="btn quiet" id="again">Check another PDF</button></div>
+  </section>
+</Page>
+<script define:vars={{ rules }}>window.__rules = rules;</script>
+<script>
+  import { combine, read, type Report } from '../engine';
+  import type { RuleId } from '../data/rules';
+  const rules = (window as any).__rules as { id: RuleId; title: string; gives: string; basis: string }[];
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const drop = $('#drop'), file = $<HTMLInputElement>('#file'), msg = $('#msg'); let pages: string[] = [], report: Report, pdf: any, label = '', drawn: number[] = [];
+  const make = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+  async function run(f?: File) {
+    if (!f) return;
+    if (f.size > 25e6) { msg.textContent = 'That file is over 25 MB. Try the plain terms PDF instead of a scanned one.'; return; }
+    msg.textContent = 'Reading the document';
+    try {
+      const { getDocumentProxy, extractText } = await import('unpdf');
+      pdf = await getDocumentProxy(new Uint8Array(await f.arrayBuffer()));
+      pages = (await extractText(pdf, { mergePages: false })).text;
+    } catch { msg.textContent = 'We could not open that file. Check that it is a PDF without a password.'; return; }
+    report = read(pages);
+    if (report.words < 200) { msg.textContent = 'This PDF is made of pictures, so there is no text to read. Look for a version where you can select the words.'; return; }
+    if (!report.looksLikeCardTerms) { msg.textContent = 'This does not look like credit card terms. Look for a PDF called “Most Important Terms and Conditions” or “MITC”.'; return; }
+    label = f.name;
+    const { drawnPages } = await import('../scripts/ocr');
+    drawn = await drawnPages(pdf, pages).catch(() => []);
+    msg.textContent = ''; show(); count();
+  }
+  function count() { fetch('/api/count', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"event":"check"}' }).catch(() => {}); }
+  function show(twice = false) {
+    const gaps = report.hits.filter((h) => h.verdict === 'missing');
+    $('#result').hidden = false;
+    $('#title').textContent = !gaps.length ? 'All ten points found' : drawn.length && !twice ? `${gaps.length} not found so far` : `${gaps.length} of 10 not found`;
+    $('#meta').textContent = `${label}, ${report.pages} pages, ${report.words.toLocaleString('en-IN')} words${twice ? ', read twice.' : ' read.'}`;
+    $('#warn').textContent = drawn.length && !twice ? 'Do not rely on these gaps yet. This PDF draws some of its words as shapes, which we cannot read from the file. Use the second reading below.' : report.thinPages.length ? `Almost no readable text on page ${report.thinPages.join(', ')}. Check by eye.` : '';
+    $('#twice').hidden = twice || !gaps.length;
+    $('#why').textContent = 'Takes a picture of every page and reads that, still inside your browser. It catches words the file hides. A longer PDF can take a few minutes.';
+    const order = { missing: 0, partial: 1, stated: 2 };
+    $('#rows').replaceChildren(...[...report.hits].sort((a, b) => order[a.verdict] - order[b.verdict]).map((h) => {
+      const r = rules.find((x) => x.id === h.ruleId)!, a = make('article', ''); a.dataset.r = h.ruleId;
+      const t = make('div', 't'); t.append(make('span', `v ${h.verdict}`), make('h3', '', r.title));
+      const b = make('div', 'b'); b.append(make('p', '', h.quote ? `“${h.quote}”` : r.gives), make('p', 'soft', h.page ? `${h.verdict === 'partial' ? 'Partly stated' : 'Found'} on page ${h.page}.` : 'We did not find this in the document.'));
+      a.append(t, b); return a;
+    }));
+    $('#look').hidden = !gaps.length; $('#lookmsg').textContent = '';
+    $('#title').focus({ preventScroll: true }); $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  file.addEventListener('change', () => run(file.files?.[0]));
+  for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
+  for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); });
+  drop.addEventListener('drop', (e) => run((e as DragEvent).dataTransfer?.files[0]));
+  $('#again').addEventListener('click', () => { $('#result').hidden = true; $('#ocrmsg').textContent = ''; file.value = ''; drop.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  $('#ocr').addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement, m = $('#ocrmsg'); b.disabled = true; m.textContent = 'Fetching the picture reader';
+    try {
+      const { readAsPictures } = await import('../scripts/ocr');
+      const second = await readAsPictures(pdf, (d, n) => (m.textContent = `Read ${d} of ${n} pages`));
+      report = combine(report, read(second)); pages = pages.map((p, i) => (second[i].length > p.length ? second[i] : p));
+      m.textContent = 'Both readings are done. What is still missing was missing in both.'; show(true);
+    } catch { m.textContent = 'The picture reader could not finish. Check your connection and try again.'; }
+    b.disabled = false;
+  });
+  $('#look').addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement, m = $('#lookmsg'); b.disabled = true;
+    try {
+      const { secondLook } = await import('../scripts/semantic');
+      const near = await secondLook(pages, report.hits.filter((h) => h.verdict === 'missing').map((h) => h.ruleId), (s) => (m.textContent = s));
+      near.forEach((n) => { const box = $(`article[data-r=${n.ruleId}] .b`); box.querySelector('.near')?.remove(); const d = make('div', 'near'); d.append(make('p', '', `Closest passage, page ${n.page}:`), make('p', 'soft', `“${n.text}”`)); box.append(d); });
+      m.textContent = 'Done. The closest passages are shown under each gap. If one of them answers the point, trust the document over us.'; b.hidden = true;
+    } catch { m.textContent = 'The reading model could not load. Check your connection and try again.'; }
+    b.disabled = false;
+  });
+</script>
+<style>
+  .top-pad { padding-top: clamp(28px, 4vw, 56px); } h1 { font-size: clamp(2.6rem, 6.4vw, 7rem); }
+  .drop { display: flex; align-items: center; gap: clamp(24px, 5vw, 64px); padding: clamp(28px, 5vw, 60px); border: 2px dashed var(--line); border-radius: 10px; background: var(--ground-2); transition: border-color .2s, background .2s; }
+  .drop.over { border-color: var(--gap); background: var(--ground-3); }
+  .drop svg { width: clamp(84px, 12vw, 140px); flex: none; transition: transform .4s var(--ease); } .drop.over svg { transform: rotate(-6deg) scale(1.08); }
+  .drop div { display: grid; gap: 14px; justify-items: start; max-width: 340px; } #msg { color: var(--alert); min-height: 1.6em; }
+  .drop { min-height: 46vh; } .looks { list-style: none; margin-left: auto; display: grid; gap: 0; flex: 1 1 380px; max-width: 760px; } .looks li { padding: 10px 0; border-top: 1px solid var(--line); color: var(--text-2); }
+  #file:focus-visible ~ div .btn { outline: 3px solid var(--part); outline-offset: 3px; }
+  .result { margin-top: 36px; scroll-margin-top: 20px; } .sheet { padding: clamp(24px, 4vw, 56px); } #title { outline: none; margin-bottom: 8px; } #warn { color: var(--part-ink); margin-top: 8px; font-weight: 600; }
+  #rows { margin-top: 26px; }
+  #rows :global(article) { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px 44px; padding: 22px 0; border-top: 1px solid var(--rule); }
+  #rows :global(.t) { display: flex; gap: 16px; } #rows :global(.t .v) { margin-top: 3px; } #rows :global(.b) { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+  #rows :global(.near) { background: var(--paper-2); padding: 14px 16px; border-radius: 6px; display: grid; gap: 6px; }
+  .second { display: flex; gap: 24px 44px; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); padding-top: 26px; margin-top: 6px; } .second .btn { flex: none; } #lookmsg, #ocrmsg { margin-block: 12px; font-weight: 600; }
+  .after { margin-top: 24px; } [hidden] { display: none !important; }
+  @media (max-width: 760px) { .drop, .second { flex-direction: column; align-items: flex-start; } .looks { width: 100%; margin: 0; flex: none; } #rows :global(article) { grid-template-columns: 1fr; } }
+</style>

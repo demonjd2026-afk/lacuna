@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+corpus/
+.env*
+.dev.vars*
+.DS_Store
+worker-configuration.d.ts

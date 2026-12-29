@@ -1,0 +1,88 @@
+---
+import Page from '../../layouts/Page.astro';
+import Watch from '../../components/Watch.astro';
+import { issuers, count, pageLink, words, type Issuer } from '../../data';
+import { RULES } from '../../data/rules';
+export const getStaticPaths = () => issuers.map((i) => ({ params: { id: i.id }, props: { i } }));
+const { i } = Astro.props as { i: Issuer };
+const order = { missing: 0, partial: 1, stated: 2 } as const;
+const rows = RULES.map((r) => ({ r, f: i.findings[r.id] })).sort((a, b) => order[a.f.verdict] - order[b.f.verdict]);
+const gaps = rows.filter((x) => x.f.verdict === 'missing'), rest = rows.filter((x) => x.f.verdict !== 'missing');
+const n = count(i, 'missing');
+const host = new URL(i.url).hostname.replace('www.', '');
+---
+<Page title={`What ${i.name}’s card terms leave out | Lacuna`} description={`${n} of 10 RBI points are missing from ${i.name}’s credit card terms, including ${gaps[0].r.short.toLowerCase()}. See the page behind every finding.`}>
+  <section class="wrap intro">
+    <div>
+      <h1>{i.name} leaves out {words[n]} of ten</h1>
+      <p class="soft lead">Based on its Most Important Terms and Conditions, {i.version}. We read all {i.pages} pages on 29 December 2026.</p>
+      <div class="row"><a class="btn" href={`/exit?bank=${i.id}`}>Write my exit letter</a><button class="btn quiet share">Share this result</button></div>
+    </div>
+    <div class="strip" role="img" aria-label={`${n} holes in a strip of ten`}>
+      {RULES.map((r) => <i class={i.findings[r.id].verdict}></i>)}
+    </div>
+  </section>
+
+  <section class="wrap sheet note">
+    <h2>Not in the document</h2>
+    {gaps.map(({ r, f }) => (
+      <article>
+        <div class="t"><span class="v missing"></span><h3>{r.title}</h3></div>
+        <div class="b">
+          <p>{r.gives}</p>
+          {f.note && <p class="soft">{f.note}</p>}
+          <p class="soft small">RBI paragraph {r.para[i.kind]}. {r.basis === 'contents' ? 'RBI says card terms should contain this.' : 'You hold this right even though the document does not mention it.'}</p>
+        </div>
+      </article>
+    ))}
+    <h2 class="next">What it does say</h2>
+    {rest.map(({ r, f }) => (
+      <article>
+        <div class="t"><span class:list={['v', f.verdict]}></span><h3>{r.title}</h3></div>
+        <div class="b">
+          <p>“{f.quote}”</p>
+          {f.note && <p class="soft">{f.note}</p>}
+          <p class="small"><a href={pageLink(i, f.page)} target="_blank" rel="noopener">Open page {f.page} of the {host} document</a></p>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="wrap lower">
+    <div class="close">
+      <h2>How to close this card</h2>
+      <dl>
+        {i.close.email && <div><dt>Email</dt><dd><a href={`mailto:${i.close.email}`}>{i.close.email}</a></dd></div>}
+        {i.close.phone && <div><dt>Phone</dt><dd><a href={`tel:${i.close.phone.replace(/\s/g, '')}`}>{i.close.phone}</a></dd></div>}
+        {i.close.link && <div><dt>Online</dt><dd><a href={i.close.link} target="_blank" rel="noopener">{i.close.path}</a></dd></div>}
+      </dl>
+      <p class="soft small">Taken from the same document. Clear your dues and redeem your points first.</p>
+    </div>
+    <Watch issuer={i.id} name={i.name} />
+  </section>
+</Page>
+<script define:vars={{ share: { name: i.name, n, v: RULES.map((r) => i.findings[r.id].verdict) } }}>window.__share = share;</script>
+<script>
+  import { shareCard } from '../../scripts/share';
+  const b = document.querySelector<HTMLButtonElement>('.share')!;
+  b.addEventListener('click', async () => { const was = b.textContent; b.disabled = true; b.textContent = await shareCard((window as any).__share); b.disabled = false; setTimeout(() => (b.textContent = was), 2600); });
+</script>
+<style>
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr); gap: clamp(32px, 5vw, 90px); align-items: stretch; padding-block: clamp(28px, 5vw, 72px); }
+  
+  .lead { font-size: 1.12rem; margin: 20px 0 28px; }
+  .strip { box-shadow: 0 0 0 1px var(--edge); background: var(--paper); border-radius: 10px; padding: clamp(24px, 3vw, 52px); display: flex; justify-content: space-between; gap: 6px; }
+  .strip i { flex: 1; max-width: 46px; min-height: 130px; border-radius: 40px; background: var(--pill); }
+  .strip .partial { background: linear-gradient(0deg, var(--pill) 50%, transparent 50%); box-shadow: inset 0 0 0 2px var(--pill); }
+  .strip .missing { background: #000; box-shadow: 0 0 0 3px var(--gap), 0 0 30px 3px #ff823888; animation: punch .6s both cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes punch { from { transform: scaleY(0); } }
+  .sheet { padding: clamp(24px, 4vw, 60px); }
+  .sheet h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 16px; } .next { margin-top: 56px; }
+  article { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px 44px; padding: 24px 0; border-top: 1px solid var(--rule); }
+  .t { display: flex; gap: 16px; align-items: flex-start; } .t .v { margin-top: 3px; }
+  .b { display: grid; gap: 8px; } .small { font-size: .95rem; }
+  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); margin-top: clamp(56px, 8vw, 110px); }
+  .lower h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 18px; }
+  dl { margin-bottom: 16px; } dl div { display: grid; grid-template-columns: 80px 1fr; padding: 12px 0; border-top: 1px solid var(--line); } dt { color: var(--text-2); } dd { overflow-wrap: anywhere; }
+  @media (max-width: 860px) { .intro, .lower, article { grid-template-columns: 1fr; } .strip i { min-height: 88px; } }
+</style>

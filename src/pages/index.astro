@@ -1,0 +1,154 @@
+---
+import Page from '../layouts/Page.astro';
+import Steps from '../components/Steps.astro';
+import Flow from '../components/Flow.astro';
+import PunchCard from '../components/PunchCard.astro';
+import { issuers, totals, missing, words } from '../data';
+import { RULE_TEXT } from '../data/ruletext';
+import { RULES } from '../data/rules';
+const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map((r) => r.short) }));
+---
+<Page title="Lacuna: find what your credit card contract left out" description={`We read ${issuers.length} Indian card issuers’ terms against RBI’s rules. None of them says you can leave free when charges go up.`}>
+  <section class="hero">
+    <canvas aria-hidden="true"></canvas>
+    <div class="labels" aria-hidden="true"></div>
+    <div class="wrap copy">
+      <h1>Your card contract has holes in it</h1>
+      <p class="lede">When your bank raises its charges, RBI lets you close the card without a closure fee. We read {words[issuers.length]} card issuers’ terms. Not one of them mentions it.</p>
+      <div class="pick" role="radiogroup" aria-label="Choose your card issuer">
+        {banks.map((b, n) => <button role="radio" aria-checked={n === 1 ? 'true' : 'false'} tabindex={n === 1 ? 0 : -1} data-id={b.id}>{b.name}</button>)}
+      </div>
+      <div class="row out">
+        <a class="btn go" href="/bank/axis">See what Axis Bank left out</a>
+        <a class="btn quiet" href="/check">Check another card</a>
+      </div>
+      <p class="say soft" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="pad">
+    <div class="wrap">
+      <div class="head">
+        <h2>Every hole is something you were not told</h2>
+        <p class="soft">{totals.checks} checks, {issuers.length} issuers, {totals.missing} gaps. Each mark is backed by a page you can open.</p>
+      </div>
+      <PunchCard />
+    </div>
+  </section>
+
+  <section class="torn">
+    <div class="wrap">
+      <h2>One paragraph. They print half of it.</h2>
+      <blockquote cite="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13155">
+        <span class="kept">“Changes in charges shall be made only with prospective effect giving prior notice of at least one month.</span>
+        <button class="lost" aria-expanded="false"><span>If a cardholder desires to surrender his / her card on account of any change in charges to his / her disadvantage, he / she shall be permitted to do so without levying any extra charge for such closure, subject to payment of all dues by the cardholder.”</span><em>Show the missing half</em></button>
+      </blockquote>
+      <div class="notes"><p><b>HDFC Bank and Axis Bank print the first sentence.</b> Neither prints the second.</p><p><b>None of the {words[issuers.length]} issuers we read</b> tells you about the second in its card terms.</p><p><b>You hold the right anyway.</b> It is paragraph 23(7) of RBI’s card rules, for banks and for other issuers.</p></div>
+    </div>
+  </section>
+
+  <section class="pad">
+    <div class="wrap">
+      <div class="head"><h2>From fee hike to closed card</h2></div>
+      <Steps />
+    </div>
+  </section>
+
+  <section class="ledger-lead pad">
+    <div class="wrap">
+      <div class="head side"><h2>You cannot point at a missing sentence</h2><p class="soft">So we built Lacuna to doubt itself. Every page is read twice, every quote is proved, and a gap counts only when both readings agree. <a href="/method">Read the full method</a></p></div>
+      <Flow />
+    </div>
+  </section>
+
+  <section class="ledger">
+    <div class="wrap">
+      <h2>Start with your issuer</h2>
+      <ul>
+        {issuers.map((i) => (
+          <li><a href={`/bank/${i.id}`}><b>{i.name}</b><span class="dots" aria-hidden="true">{RULES.map((r) => <i class={i.findings[r.id].verdict}></i>)}</span><span class="c">{missing(i).length} left out</span></a></li>
+        ))}
+        <li><a href="/check"><b>Another card</b><span class="dots any">Check its PDF yourself</span><span class="c">Open</span></a></li>
+      </ul>
+    </div>
+  </section>
+</Page>
+<script define:vars={{ banks, RULE_TEXT }}>window.__lacuna = { banks, text: RULE_TEXT };</script>
+<script>
+  import { mountVoid, type Hole } from '../scripts/void';
+  const { banks, text } = (window as any).__lacuna as { banks: { id: string; name: string; gaps: string[] }[]; text: string };
+  const hero = document.querySelector<HTMLElement>('.hero')!, labels = hero.querySelector<HTMLElement>('.labels')!;
+  const radios = [...hero.querySelectorAll<HTMLButtonElement>('[role=radio]')], go = hero.querySelector<HTMLAnchorElement>('.go')!, say = hero.querySelector<HTMLElement>('.say')!;
+  const SPOTS: Record<number, number[][]> = {
+    1: [[.52, .47, 1.75]],
+    3: [[.38, .36, 1.3], [.80, .27, .85], [.72, .70, 1.0]],
+    4: [[.34, .33, 1.2], [.80, .24, .8], [.80, .62, .9], [.36, .76, .78]],
+    5: [[.30, .34, 1.12], [.70, .20, .72], [.88, .50, .78], [.60, .70, .92], [.18, .76, .66]],
+  };
+  let scene: Awaited<ReturnType<typeof mountVoid>> = null, current = banks[1];
+  function layout() {
+    const r = hero.getBoundingClientRect(), wide = r.width > 900;
+    const box = wide ? { x: r.width * .47, y: r.height * .05, w: r.width * .49, h: r.height * .88 } : { x: r.width * .03, y: 22, w: r.width * .94, h: 300 };
+    const unit = Math.min(box.w, box.h) * (wide ? .125 : .13);
+    const spots = SPOTS[current.gaps.length] ?? SPOTS[5];
+    const holes: Hole[] = spots.map(([x, y, s]) => ({ x: box.x + x * box.w, y: box.y + y * box.h, r: Math.max(s * unit, wide ? 58 : 38) }));
+    scene?.set(holes);
+    labels.replaceChildren(...current.gaps.map((g, n) => { const e = document.createElement('span'); e.textContent = g; const h = holes[n]; e.style.cssText = `left:${h.x}px;top:${h.y}px;width:${h.r * 1.62}px;font-size:${Math.max(11, Math.min(30, h.r * .25))}px`; return e; }));
+  }
+  function choose(id: string) {
+    current = banks.find((b) => b.id === id)!;
+    radios.forEach((b) => { const on = b.dataset.id === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    go.href = `/bank/${id}`; go.textContent = `See what ${current.name} left out`;
+    say.textContent = `${current.name}: ${current.gaps.length} of 10 points left out.`;
+    layout();
+  }
+  radios.forEach((b, n) => {
+    b.addEventListener('click', () => choose(b.dataset.id!));
+    b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const t = radios[(n + d + radios.length) % radios.length]; t.focus(); choose(t.dataset.id!); });
+  });
+  const lost = document.querySelector<HTMLButtonElement>('.lost')!;
+  lost.addEventListener('click', () => { const o = lost.getAttribute('aria-expanded') !== 'true'; lost.setAttribute('aria-expanded', String(o)); lost.querySelector('em')!.textContent = o ? 'Hide it again' : 'Show the missing half'; });
+  choose('axis');
+  mountVoid(hero.querySelector('canvas')!, text).then((s) => { scene = s; if (!s) hero.classList.add('flat'); layout(); hero.classList.add('ready'); });
+  new ResizeObserver(layout).observe(hero);
+</script>
+<style>
+  .hero { position: relative; min-height: calc(100dvh - 85px); display: grid; align-items: center; padding: 48px 0; }
+  .hero canvas { -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .9s; }
+  .hero.ready canvas { opacity: 1; }
+  .labels { position: absolute; inset: 0; pointer-events: none; }
+  .labels :global(span) { position: absolute; transform: translate(-50%, -50%); text-align: center; font-family: var(--display); font-weight: 620; line-height: 1.04; color: #fff1d6; text-wrap: balance; animation: rise .7s .25s both var(--ease); }
+  .hero.flat .labels :global(span) { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #000; box-shadow: 0 0 0 3px var(--gap); }
+  @keyframes rise { from { opacity: 0; scale: .6; } }
+  .copy { position: relative; pointer-events: none; }
+  .copy > * { max-width: min(640px, 38vw); pointer-events: auto; }
+  h1 { font-size: clamp(2.8rem, 6vw, 7rem); }
+  .lede { font-size: clamp(1.08rem, 1.45vw, 1.28rem); margin: 22px 0 26px; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .pick button { border: 0; border-radius: 6px; padding: 10px 15px; background: var(--ground-3); color: var(--text); font-weight: 560; transition: background .2s; }
+  .pick button:hover { background: var(--line); }
+  .pick button[aria-checked=true] { background: var(--on); color: var(--on-text); }
+  .say { margin-top: 18px; }
+  .torn { background: var(--flare); color: var(--ink); padding-block: clamp(56px, 7vw, 120px); }
+  .torn h2 { margin-bottom: clamp(28px, 4vw, 60px); }
+  blockquote { margin: 0; font: 560 clamp(1.5rem, 3.15vw, 3.6rem)/1.16 var(--display); letter-spacing: -.032em; }
+  .lost { display: block; width: 100%; margin-top: .32em; border: 0; padding: 0; background: none; text-align: left; font: inherit; letter-spacing: inherit; color: transparent; position: relative; }
+  .lost span { background: var(--night); border-radius: .34em; padding: .02em .22em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: color .45s, background .45s; }
+  .lost em { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 640 1.05rem/1 var(--body); letter-spacing: 0; background: var(--paper); color: var(--ink); padding: 16px 24px; border-radius: 6px; white-space: nowrap; transition: top .5s var(--ease), scale .3s; }
+  .lost:hover em { scale: 1.05; }
+  .lost[aria-expanded=true] span { background: transparent; color: var(--ink); } .lost[aria-expanded=true] em { top: calc(100% + 46px); left: 0; translate: 0 -50%; }
+  .hero ~ .pad { padding-block: clamp(56px, 6vw, 104px); }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 72px); margin-top: clamp(96px, 8vw, 130px); font-size: 1.12rem; } .notes p { border-top: 2px solid var(--ink); padding-top: 16px; }
+.side { grid-template-columns: 1.3fr 1fr; gap: 20px clamp(28px, 5vw, 90px); align-items: end; } .ledger-lead { padding-top: 0 !important; }
+  .ledger { background: var(--paper); color: var(--ink); padding-block: clamp(56px, 7vw, 110px); }
+  .ledger ul { list-style: none; margin-top: clamp(24px, 3vw, 48px); }
+  .ledger a { display: grid; grid-template-columns: 1.3fr 1.5fr auto; gap: 30px; align-items: center; padding: clamp(14px, 1.5vw, 24px) 0; border-top: 1px solid var(--rule); text-decoration: none; transition: padding .35s var(--ease), background .25s; }
+  .ledger a:hover { background: var(--ink); color: var(--paper); padding-inline: 28px; }
+  .ledger b { font: 620 clamp(1.5rem, 2.7vw, 3rem)/1 var(--display); letter-spacing: -.04em; } .c { font-weight: 600; font-size: 1.1rem; text-align: right; min-width: 92px; }
+  .dots { display: flex; gap: clamp(4px, .7vw, 12px); } .dots i { width: clamp(12px, 1.5vw, 26px); height: clamp(26px, 2.8vw, 46px); border-radius: 20px; background: var(--pill); }
+  .dots .partial { background: linear-gradient(0deg, var(--pill) 50%, transparent 50%); box-shadow: inset 0 0 0 2px var(--pill); } .dots .missing { background: #000; box-shadow: 0 0 0 2px var(--gap), 0 0 14px 1px #ff823877; } .any { font-size: 1.1rem; }
+  @media (max-width: 900px) {
+    .hero { padding-top: 372px; align-items: start; min-height: 0; } .hero canvas { height: 360px !important; bottom: auto; }
+    .copy > * { max-width: none; } .notes, .side { grid-template-columns: 1fr !important; } .ledger a { grid-template-columns: 1fr auto; gap: 12px; } .dots { grid-row: 2; grid-column: 1 / -1; }
+  }
+</style>

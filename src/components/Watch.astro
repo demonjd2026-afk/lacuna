@@ -1,0 +1,35 @@
+---
+const { issuer, name } = Astro.props;
+---
+<form class="watch" novalidate>
+  <h2>Hear when these terms change</h2>
+  <p class="soft">Leave your email and we will write when {name}’s card terms change. Alerts are not running yet, so you are joining the first list.</p>
+  <input type="hidden" name="issuer" value={issuer} />
+  <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+  <div class="line">
+    <label class="vh" for="w-email">Email</label>
+    <input id="w-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+    <button class="btn">Tell me</button>
+  </div>
+  <p class="msg" role="status"></p>
+  <p class="soft small">We store your email and this issuer’s name. Nothing else.</p>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('.watch').forEach((f) => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const m = f.querySelector('.msg')!, b = f.querySelector('button')!, i = f.querySelector<HTMLInputElement>('#w-email')!;
+    if (!i.value || !i.checkValidity()) { m.textContent = 'Enter an email address like you@example.com.'; i.focus(); return; }
+    b.disabled = true;
+    try {
+      const r = await fetch('/api/watch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+      const j = await r.json() as { message: string }; m.textContent = j.message; if (r.ok) f.reset();
+    } catch { m.textContent = 'That did not go through. Check your connection and try again.'; }
+    b.disabled = false;
+  }));
+</script>
+<style>
+  h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 14px; }
+  .line { display: flex; gap: 10px; margin: 20px 0 10px; }
+  .line input { box-shadow: 0 0 0 1px var(--edge); flex: 1; min-width: 0; border: 0; border-radius: 6px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
+  .msg { min-height: 1.6em; color: var(--alert); } .hp { position: absolute; left: -9999px; } .small { font-size: .95rem; }
+</style>

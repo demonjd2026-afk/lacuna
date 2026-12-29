@@ -1,0 +1,565 @@
+[
+ {
+  "id": "hdfc",
+  "name": "HDFC Bank",
+  "kind": "bank",
+  "version": "Version 4.25, December 2026",
+  "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/personal-mitc/mitc-in-english.pdf",
+  "pages": 50,
+  "sha256": "b8e7729995fceb38deebc91b7a4338ff2949dea2a2149ef6ae18ba0c35b7b096",
+  "readOn": "2026-12-29",
+  "words": {
+   "textLayer": 28919,
+   "ocr": 29086
+  },
+  "close": {
+   "email": "customerservices.cards@hdfc.bank.in",
+   "phone": "1800 1600",
+   "link": "https://www.hdfc.bank.in/",
+   "path": "Log in, then Credit Cards, Card Control, Services, Other Action, Card Closure"
+  },
+  "findings": {
+   "exit": {
+    "verdict": "missing",
+    "note": "Promises 30 days’ notice, then stops. The right that sits beside it in RBI’s rule is not mentioned."
+   },
+   "notice": {
+    "verdict": "stated",
+    "page": 7,
+    "quote": "will be made with prospective effect giving 30 days’ notice",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ],
+    "note": "Says “normally”, and sets aside changes that come from regulation."
+   },
+   "clock": {
+    "verdict": "stated",
+    "page": 20,
+    "quote": "process of closure of credit card within seven working days",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "delay": {
+    "verdict": "stated",
+    "page": 20,
+    "quote": "penalty of ₹500 per day of delay payable",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "link": {
+    "verdict": "stated",
+    "page": 17,
+    "quote": "Other Action > Card Closure",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ],
+    "note": "A menu path on the website rather than a direct link."
+   },
+   "contact": {
+    "verdict": "stated",
+    "page": 17,
+    "quote": "dedicated telephone number for SMS, IVRS",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "unused": {
+    "verdict": "stated",
+    "page": 18,
+    "quote": "not been used for a continuous period of 1 (one) year",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "free": {
+    "verdict": "stated",
+    "page": 10,
+    "quote": "the interest free credit period will be lost",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "ombudsman": {
+    "verdict": "stated",
+    "page": 20,
+    "quote": "you may approach the Banking Ombudsman",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "officer": {
+    "verdict": "stated",
+    "page": 20,
+    "quote": "Grievance Redressal Officer",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   }
+  }
+ },
+ {
+  "id": "axis",
+  "name": "Axis Bank",
+  "kind": "bank",
+  "version": "file dated 18 December 2026",
+  "url": "https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf",
+  "pages": 64,
+  "sha256": "e3f7fe5f27f4bf046f4c268d9e71417eef835c6da0fdf277903a725638727ae8",
+  "readOn": "2026-12-29",
+  "words": {
+   "textLayer": 16173,
+   "ocr": 16396
+  },
+  "close": {
+   "email": "",
+   "phone": "1800 4030",
+   "link": "https://application.axis.bank.in/webforms/axis-support/index.aspx",
+   "path": "Axis support page"
+  },
+  "findings": {
+   "exit": {
+    "verdict": "missing",
+    "note": "Promises a month’s notice, then stops. The right that sits beside it in RBI’s rule is not mentioned."
+   },
+   "notice": {
+    "verdict": "stated",
+    "page": 22,
+    "quote": "with due intimation of at least one month to the customer",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "clock": {
+    "verdict": "missing",
+    "note": "A 7-working-day promise on page 34 is about credit limit requests, not closure."
+   },
+   "delay": {
+    "verdict": "missing",
+    "note": "Points to a separate compensation policy, without mentioning closure delays."
+   },
+   "link": {
+    "verdict": "missing",
+    "note": "Gives a general support page, not a closure link."
+   },
+   "contact": {
+    "verdict": "stated",
+    "page": 45,
+    "quote": "by writing to the customer service e-mail id",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ],
+    "note": "Tells you to email or call, and sends you to a contacts page for the details."
+   },
+   "unused": {
+    "verdict": "stated",
+    "page": 41,
+    "quote": "not been used for a period of more than one year",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "free": {
+    "verdict": "stated",
+    "page": 34,
+    "quote": "suspended if any balance from the previous month’s bill is not paid",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "ombudsman": {
+    "verdict": "missing",
+    "note": "Stops at the bank’s own nodal officer."
+   },
+   "officer": {
+    "verdict": "stated",
+    "page": 63,
+    "quote": "Grievance Redressal / Escalation",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   }
+  }
+ },
+ {
+  "id": "idfc",
+  "name": "IDFC FIRST Bank",
+  "kind": "bank",
+  "version": "file dated 10 December 2026",
+  "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/credit-card/MITC-Document-Customer.pdf",
+  "pages": 32,
+  "sha256": "569169be53679acc3717b4045a62dfe8a8632529d4aeef5b6e3612d4f01fed04",
+  "readOn": "2026-12-29",
+  "words": {
+   "textLayer": 13949,
+   "ocr": 13840
+  },
+  "close": {
+   "email": "banker@idfcfirstbank.com",
+   "phone": "1800 10 888",
+   "link": "https://www.idfcfirst.bank.in/customer-care-sr/categories/cards/card-closure",
+   "path": "Card closure page"
+  },
+  "findings": {
+   "exit": {
+    "verdict": "missing"
+   },
+   "notice": {
+    "verdict": "partial",
+    "page": 7,
+    "quote": "with prior notice to the Cardmember",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ],
+    "note": "Promises notice for some charges, but never says how long."
+   },
+   "clock": {
+    "verdict": "missing"
+   },
+   "delay": {
+    "verdict": "partial",
+    "page": 22,
+    "quote": "delay in closing of account",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ],
+    "note": "Says a separate policy covers it. The amount is not given here."
+   },
+   "link": {
+    "verdict": "stated",
+    "page": 24,
+    "quote": "categories/cards/card-closure",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "contact": {
+    "verdict": "stated",
+    "page": 24,
+    "quote": "by calling the helpline number 1800 10 888",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "unused": {
+    "verdict": "missing",
+    "note": "Has a rule for cards idle for 35 days, but nothing on the one-year closure process."
+   },
+   "free": {
+    "verdict": "stated",
+    "page": 19,
+    "quote": "Interest-free period is not applicable if the previous month’s statement balance",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "ombudsman": {
+    "verdict": "stated",
+    "page": 22,
+    "quote": "write to the Banking Ombudsman for an independent review",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "officer": {
+    "verdict": "stated",
+    "page": 22,
+    "quote": "Principal Nodal Officer",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   }
+  }
+ },
+ {
+  "id": "indusind",
+  "name": "IndusInd Bank",
+  "kind": "bank",
+  "version": "Premium cards, file dated 16 December 2026",
+  "url": "https://www.indusind.bank.in/content/dam/indusind-corporate/credit-cards/MITC_Premium.pdf",
+  "pages": 14,
+  "sha256": "4a332bb2c4ac52911b6b4abc209eb69dfb9080b4e40bebc0bb1df38a64467283",
+  "readOn": "2026-12-29",
+  "words": {
+   "textLayer": 3685,
+   "ocr": 7481
+  },
+  "close": {
+   "email": "creditcard.closure@indusind.com",
+   "phone": "1860 267 7777",
+   "link": "",
+   "path": ""
+  },
+  "findings": {
+   "exit": {
+    "verdict": "missing"
+   },
+   "notice": {
+    "verdict": "missing",
+    "note": "Says the terms are subject to change, with no notice period."
+   },
+   "clock": {
+    "verdict": "stated",
+    "page": 11,
+    "quote": "closure of Credit Card within seven working days",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "delay": {
+    "verdict": "stated",
+    "page": 11,
+    "quote": "per day of delay payable to the customer",
+    "readBy": [
+     "OCR"
+    ]
+   },
+   "link": {
+    "verdict": "missing",
+    "note": "Offers email and phone, not a link."
+   },
+   "contact": {
+    "verdict": "stated",
+    "page": 11,
+    "quote": "To close your Credit Card please write to us",
+    "readBy": [
+     "OCR"
+    ]
+   },
+   "unused": {
+    "verdict": "stated",
+    "page": 12,
+    "quote": "not been used for more than one year",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "free": {
+    "verdict": "stated",
+    "page": 10,
+    "quote": "applicable only if all previous dues are paid in full",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "ombudsman": {
+    "verdict": "stated",
+    "page": 11,
+    "quote": "approach the Banking Ombudsman",
+    "readBy": [
+     "OCR"
+    ]
+   },
+   "officer": {
+    "verdict": "stated",
+    "page": 11,
+    "quote": "Principal Nodal Officer",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   }
+  }
+ },
+ {
+  "id": "rbl",
+  "name": "RBL Bank",
+  "kind": "bank",
+  "version": "V2, 30 November 2026",
+  "url": "https://webassets.rbl.bank.in/document/Credit%20Cards/RBL-MITC-final.pdf",
+  "pages": 57,
+  "sha256": "870904ce6ca093f5dde821fb5418c615d2120806a2a25e4906e102d2be636a8d",
+  "readOn": "2026-12-29",
+  "words": {
+   "textLayer": 11740,
+   "ocr": 11634
+  },
+  "close": {
+   "email": "cardcancellation@rbl.bank.in",
+   "phone": "1800 102 6222",
+   "link": "https://www.rbl.bank.in/quick-services",
+   "path": "Quick services page"
+  },
+  "findings": {
+   "exit": {
+    "verdict": "missing"
+   },
+   "notice": {
+    "verdict": "missing",
+    "note": "No notice period for a change in charges."
+   },
+   "clock": {
+    "verdict": "missing",
+    "note": "A seven-working-day rule on page 46 is about withdrawing benefits, not closure."
+   },
+   "delay": {
+    "verdict": "missing",
+    "note": "Points to a separate compensation policy, without mentioning closure delays."
+   },
+   "link": {
+    "verdict": "stated",
+    "page": 44,
+    "quote": "wishes to close/ surrender the Credit Card",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "contact": {
+    "verdict": "stated",
+    "page": 44,
+    "quote": "Contact details for the Cardmember to initiate closure",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "unused": {
+    "verdict": "stated",
+    "page": 45,
+    "quote": "not used for a period of 1 (one) year",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "free": {
+    "verdict": "stated",
+    "page": 18,
+    "quote": "if all previous dues are paid in full",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "ombudsman": {
+    "verdict": "stated",
+    "page": 38,
+    "quote": "write to the Reserve Bank Integrated Ombudsman",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "officer": {
+    "verdict": "stated",
+    "page": 38,
+    "quote": "Principal Nodal Officer, RBL Bank",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   }
+  }
+ },
+ {
+  "id": "sbicard",
+  "name": "SBI Card",
+  "kind": "nbfc",
+  "version": "Version FY 27-16, December 2026",
+  "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/most-important-terms-and-conditions/mitc-english.pdf",
+  "pages": 60,
+  "sha256": "969c162577a93eb160caab93d0abb3145dc59e6621984b2df6f2d38c157017ea",
+  "readOn": "2026-12-29",
+  "words": {
+   "textLayer": 13036,
+   "ocr": 13016
+  },
+  "close": {
+   "email": "closurerequest@sbicard.com",
+   "phone": "1860 180 1290",
+   "link": "",
+   "path": ""
+  },
+  "findings": {
+   "exit": {
+    "verdict": "missing"
+   },
+   "notice": {
+    "verdict": "partial",
+    "page": 14,
+    "quote": "with due intimation to cardholders",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ],
+    "note": "Promises to tell you, but never says how long before."
+   },
+   "clock": {
+    "verdict": "missing"
+   },
+   "delay": {
+    "verdict": "missing"
+   },
+   "link": {
+    "verdict": "missing",
+    "note": "Offers email and a helpline, not a link."
+   },
+   "contact": {
+    "verdict": "stated",
+    "page": 46,
+    "quote": "can write on email id for account closure",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "unused": {
+    "verdict": "stated",
+    "page": 47,
+    "quote": "not been used for a period of more than one year",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "free": {
+    "verdict": "stated",
+    "page": 14,
+    "quote": "is suspended if any balance of the previous month’s bill is outstanding",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   },
+   "ombudsman": {
+    "verdict": "missing",
+    "note": "Stops at the company’s own nodal officer."
+   },
+   "officer": {
+    "verdict": "stated",
+    "page": 38,
+    "quote": "should be marked to the Nodal Officer",
+    "readBy": [
+     "text layer",
+     "OCR"
+    ]
+   }
+  }
+ }
+]
