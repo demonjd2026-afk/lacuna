@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Tabs from '../components/Tabs.astro';
 import Page from '../layouts/Page.astro';
 import { issuers } from '../data';
@@ -12,11 +13,11 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
     <div class="noprint"><Tabs label="Exit desk" items={[{ id: 'letter-desk', label: 'Write the letter', icon: 'write' }, { id: 'clock', label: 'Track the closure', icon: 'wait' }]} /></div>
     <div class="desk" id="letter-desk">
       <form class="note f">
-        <div class="field"><label for="bank">Card issuer</label><select id="bank" name="bank">{banks.map((b) => <option value={b.id}>{b.name}</option>)}<option value="other">Another issuer</option></select></div>
+        <fieldset><legend>Card issuer</legend><div class="choices two-up">{banks.map((b, k) => <label><input type="radio" name="bank" value={b.id} checked={k === 0} /><i></i>{b.name}</label>)}<label><input type="radio" name="bank" value="other" /><i></i>Another issuer</label></div></fieldset>
         <div class="field other" hidden><label for="other">Issuer’s name</label><input id="other" name="other" maxlength="60" /></div>
         <fieldset><legend>Why are you closing it?</legend>
-          <label class="opt"><input type="radio" name="reason" value="charges" checked /> They changed a charge and I am worse off</label>
-          <label class="opt"><input type="radio" name="reason" value="plain" /> I just want to close it</label>
+          <div class="choices"><label><input type="radio" name="reason" value="charges" checked /><i></i>They changed a charge and I am worse off</label>
+          <label><input type="radio" name="reason" value="plain" /><i></i>I just want to close it</label></div>
         </fieldset>
         <div class="field change"><label for="change">What changed?</label><input id="change" name="change" maxlength="160" placeholder="The annual fee went from ₹499 to ₹999" /></div>
         <div class="pair">
@@ -28,7 +29,7 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
       </form>
       <div class="out">
         <div class="paper"><pre id="letter" tabindex="0" aria-label="Your letter"></pre></div>
-        <div class="row noprint"><button class="btn" id="copy">Copy letter</button><a class="btn quiet" id="mail">Open in email</a><button class="btn quiet" id="print">Print</button></div>
+        <div class="row noprint"><button class="btn" id="copy"><Icon name="copy" size={18} />Copy letter</button><a class="btn quiet" id="mail"><Icon name="mail" size={18} />Open in email</a><button class="btn quiet" id="print"><Icon name="print" size={18} />Print</button></div>
         <p class="soft small" id="where"></p>
       </div>
     </div>
@@ -37,7 +38,7 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
     <div class="clock panel">
       <div class="days" id="days" aria-hidden="true"></div>
       <p id="status" role="status"></p>
-      <div class="row"><button class="btn" id="start">Start the clock</button><button class="btn quiet" id="stop" hidden>Card closed, clear this</button></div>
+      <div class="row"><button class="btn" id="start"><Icon name="play" size={17} />Start the clock</button><button class="btn quiet" id="stop" hidden><Icon name="done" size={18} />Card closed, clear this</button></div>
       <p class="soft small">Skips Sundays and the second and fourth Saturday. It does not know public holidays, so allow for those. The ₹500 applies only if you owe nothing on the card. Your dates are saved on this device only.</p>
     </div>
     </div>
@@ -46,6 +47,7 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
 <script define:vars={{ banks }}>window.__banks = banks;</script>
 <script>
   import { letter, deadline, parseDay, isoDay, longDay, daysLate, isWorkingDay } from '../scripts/exit';
+  import { toast, work } from '../scripts/toast';
   const banks = (window as any).__banks as { id: string; name: string; kind: 'bank' | 'nbfc'; close: { email: string; phone: string } }[];
   const f = document.querySelector<HTMLFormElement>('form.f')!, $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const el = (n: string) => f.elements.namedItem(n) as HTMLInputElement;
@@ -63,7 +65,7 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
     $('#where').textContent = i.close.email ? `${i.name}’s terms list ${i.close.email} and ${i.close.phone}. Send it from your registered email.` : i.close.phone ? `${i.name}’s terms list ${i.close.phone} and a support page for this. Ask for a reference number.` : 'Send it to the closure email in your card terms, from your registered email.';
   }
   f.addEventListener('input', draw); f.addEventListener('submit', (e) => e.preventDefault()); draw();
-  $('#copy').addEventListener('click', async (e) => { const b = e.currentTarget as HTMLButtonElement; try { await navigator.clipboard.writeText($('#letter').textContent!); b.textContent = 'Letter copied'; } catch { getSelection()!.selectAllChildren($('#letter')); b.textContent = 'Selected. Press copy'; } setTimeout(() => (b.textContent = 'Copy letter'), 2200); });
+  $('#copy').addEventListener('click', (e) => work(e.currentTarget as HTMLButtonElement, async () => { try { await navigator.clipboard.writeText($('#letter').textContent!); return 'Letter copied'; } catch { getSelection()!.selectAllChildren($('#letter')); return 'Letter selected. Press copy'; } }));
   $('#print').addEventListener('click', () => print());
 
   const KEY = 'lacuna.clock'; type Saved = { sent: string; name: string };
@@ -78,29 +80,29 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
     $('#status').textContent = !state ? `If you send it on ${longDay(sent)}, the seventh working day is ${longDay(due)}.` : late ? `${state.name} is ${late} ${late === 1 ? 'day' : 'days'} late. If you owe nothing on the card, ₹${(late * 500).toLocaleString('en-IN')} is due to you so far.` : `Sent to ${state.name} on ${longDay(sent)}. They have until ${longDay(due)}.`;
     $('#start').hidden = !!state; $('#stop').hidden = !state;
   }
-  $('#start').addEventListener('click', () => { state = { sent: el('date').value || isoDay(today()), name: issuer().name.replace('[Card issuer]', 'Your issuer') }; save(state); clock(); });
+  $('#start').addEventListener('click', () => { state = { sent: el('date').value || isoDay(today()), name: issuer().name.replace('[Card issuer]', 'Your issuer') }; save(state); clock(); toast('Clock started'); });
   $('#stop').addEventListener('click', () => { state = null; save(null); clock(); });
   el('date').addEventListener('input', clock); clock();
 </script>
 <style>
-  .top-pad { padding-top: clamp(28px, 4vw, 56px); } h1 { font-size: clamp(2.4rem, 5.4vw, 6rem); }
+  .top-pad { padding-top: clamp(28px, 4vw, 56px); } 
   .two { padding: clamp(14px, 1.6vw, 28px); } .two .tabs, .two > .noprint { margin-bottom: clamp(14px, 1.4vw, 24px); }
   .desk { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 28px; align-items: start; }
   .f { padding: 30px; display: grid; gap: 20px; }
   fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; } legend { font-weight: 600; padding: 0 0 8px; }
   .opt { font-weight: 400; display: flex; gap: 10px; align-items: baseline; } .opt input { accent-color: var(--ink); }
-  .pair { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; } [hidden] { display: none !important; }
+  .two-up { grid-template-columns: 1fr 1fr; } .two-up label:last-child:nth-child(odd) { grid-column: 1 / -1; } .pair { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; } [hidden] { display: none !important; }
   .out { display: grid; gap: 16px; }
   .paper { background: #ffffff; color: var(--ink); border-radius: 16px; padding: clamp(22px, 3.6vw, 48px); box-shadow: 0 30px 60px -34px #000a, 0 0 0 1px var(--edge); }
-  pre { margin: 0; white-space: pre-wrap; font: 400 1rem/1.6 var(--body); overflow-wrap: anywhere; }
+  pre { margin: 0; white-space: pre-wrap; font: 400 .98rem/1.6 var(--body); overflow-wrap: anywhere; }
   .small { font-size: .95rem; }
   .track { display: grid; grid-template-columns: 5fr 7fr; gap: 28px clamp(28px, 4vw, 72px); padding: clamp(10px, 1.6vw, 30px); } .track .head { margin: 0; align-content: start; } .clock { display: grid; gap: 20px; padding: clamp(20px, 2.6vw, 40px); }
   .days { display: flex; flex-wrap: wrap; gap: 8px; } .days :global(.w) { flex: 1 1 62px; }
-  .days :global(i) { font-style: normal; display: grid; place-items: center; min-width: 58px; height: clamp(86px, 8vw, 130px); border-radius: 60px; background: var(--ground-3); font: 640 1.35rem/1 var(--display); }
+  .days :global(i) { font-style: normal; display: grid; place-items: center; min-width: 58px; height: clamp(74px, 6vw, 98px); border-radius: 60px; background: var(--ground-3); font: 640 1.35rem/1 var(--display); }
   .days :global(.o) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--text-2); width: 44px; font-size: 1rem; }
   .days :global(.done) { background: var(--part); color: var(--ink); } .days :global(.o.done) { background: transparent; }
   .days :global(.late) { width: auto; padding: 0 28px; background: var(--flare); color: var(--ink); }
-  #status { font-size: 1.25rem; min-height: 1.5em; }
+  #status { font-size: 1.1rem; min-height: 1.5em; }
   @media (max-width: 900px) { .track { grid-template-columns: 1fr; } .desk { grid-template-columns: 1fr; } .f { padding: 22px; } }
   @media print { .f, .head { display: none; } .desk { display: block; } .paper { box-shadow: none; padding: 0; } }
 </style>

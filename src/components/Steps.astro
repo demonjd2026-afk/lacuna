@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 // Seven eclipse phases stand for the seven working days. The eighth is totality: ₹500 a day.
 const phases = [0, 1, 2, 3, 4, 5, 6].map((k) => ({ k, x: 42 + k * 50, off: 44 - k * 7.2 }));
 const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
@@ -30,7 +31,7 @@ const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
       </g>
       <text x="286" y="110" class="lab">Free exit</text>
     </svg>
-    <a class="btn" href="/scoreboard">Open the scoreboard</a>
+    <a class="btn" href="/scoreboard"><Icon name="board" size={18} />Open the scoreboard</a>
   </div>
   <div id="send" class="scene rim">
     <svg viewBox="0 0 480 270" aria-hidden="true">
@@ -42,7 +43,7 @@ const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
       <path d="M70 134l170 88 170-88v122a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14Z" class="env"/><path d="M76 266 212 206M404 266 268 206" class="fold"/>
       <circle cx="240" cy="220" r="46" fill="url(#cor)"/><circle cx="240" cy="220" r="24"/>
     </svg>
-    <a class="btn" href="/exit">Write my exit letter</a>
+    <a class="btn" href="/exit"><Icon name="write" size={18} />Write my exit letter</a>
   </div>
   <div id="count" class="scene rim">
     <svg viewBox="0 0 480 270" aria-hidden="true">
@@ -52,7 +53,7 @@ const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
       <circle cx="416" cy="92" r="60" fill="url(#cor)"/><circle cx="416" cy="92" r="31"/>
       <text x="240" y="226" class="money">₹500 a day</text><text x="240" y="254" class="day">after the seventh working day</text>
     </svg>
-    <a class="btn" href="/exit#clock">Track my closure</a>
+    <a class="btn" href="/exit#clock"><Icon name="wait" size={18} />Track my closure</a>
   </div>
   </div>
 </div>
@@ -60,8 +61,8 @@ const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
   .defs { position: absolute; }
   .steps { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: clamp(20px, 2.4vw, 44px); align-items: stretch; }
   .tall { flex-direction: column; width: 100%; padding: 8px; border-radius: 24px; } .tall button { flex: 1; align-items: center; gap: 22px; padding: 20px 24px; white-space: normal; text-align: left; border-radius: 17px; } .tall .mark { border-radius: 17px; }
-  .tall i { font: 600 clamp(2rem, 2.8vw, 3rem)/1 var(--display); font-stretch: 108%; min-width: .8em; color: var(--gap); } .tall span:not(.mark) { display: grid; gap: 6px; } strong { font: 600 clamp(1.25rem, 1.6vw, 1.7rem)/1.1 var(--display); letter-spacing: -.02em; } small { font-size: 1rem; line-height: 1.45; font-weight: 400; opacity: .82; }
-  .view { display: grid; } .scene { grid-area: 1 / 1; position: relative; border-radius: 24px; background: radial-gradient(90% 120% at 50% 0, var(--ground-3), var(--ground-2)); overflow: clip; display: grid; place-items: center; min-height: clamp(280px, 32vw, 560px); } .scene svg { width: min(100%, 860px); height: auto; align-self: end; } .scene .btn { position: absolute; right: 20px; bottom: 20px; }
+  .tall i { font: 600 clamp(1.6rem, 2vw, 2.1rem)/1 var(--display); font-stretch: 108%; min-width: .8em; color: var(--gap); } .tall span:not(.mark) { display: grid; gap: 6px; } strong { font: 600 clamp(1.1rem, 1.25vw, 1.3rem)/1.2 var(--display); letter-spacing: -.02em; } small { font-size: .95rem; line-height: 1.45; font-weight: 400; opacity: .82; }
+  .view { display: grid; } .scene { grid-area: 1 / 1; position: relative; border-radius: 24px; background: radial-gradient(90% 120% at 50% 0, var(--ground-3), var(--ground-2)); overflow: clip; display: grid; place-items: center; min-height: clamp(260px, 26vw, 440px); } .scene svg { width: min(100%, 700px); height: auto; align-self: end; } .scene .btn { position: absolute; right: 20px; bottom: 20px; }
   .sheet { fill: var(--paper); } .back { fill: var(--pill); opacity: .4; } .env { fill: #6970ea; } .env-b { fill: #4349b8; } .fold { stroke: #8f97ff; stroke-width: 2; fill: none; }
   .ln path { stroke: var(--rule); stroke-width: 7; stroke-linecap: round; }
   text { text-anchor: middle; font-family: var(--display); } .lab { fill: #fff1d6; font-size: 15px; font-weight: 600; } .para { fill: #0c0e2b; font-size: 18px; font-weight: 640; } .day { fill: var(--text-2); font-size: 16px; font-weight: 520; } .money { fill: var(--text); font-size: 48px; font-weight: 660; letter-spacing: -.04em; }

@@ -1,9 +1,9 @@
 ---
 /** One icon set for the whole site. Each RBI point keeps the same icon everywhere it appears. */
-import { Bell, CalendarClock, CircleDashed, CreditCard, DoorOpen, FileSearch, Grid3x3, Hourglass, IndianRupee, Link, ListChecks, Mail, Moon, PenLine, Percent, Phone, Quote, Route, Scale, ScissorsLineDashed, ShieldCheck, Timer, UserRoundCheck, Globe, House, BookOpen, X } from '@lucide/astro';
+import { Bell, CalendarClock, CircleDashed, CreditCard, DoorOpen, FileSearch, Grid3x3, Hourglass, IndianRupee, Link, ListChecks, Mail, Moon, PenLine, Percent, Phone, Quote, Route, Scale, ScissorsLineDashed, ShieldCheck, Timer, UserRoundCheck, Globe, House, BookOpen, X, Search, Share2, Copy, Printer, Play, Check, ExternalLink, ArrowUpRight, Upload, Sparkles, ScanText, RotateCcw, CornerDownLeft } from '@lucide/astro';
 const set: Record<string, any> = {
   exit: DoorOpen, notice: CalendarClock, clock: Timer, delay: IndianRupee, link: Link, contact: Phone, unused: Moon, free: Percent, ombudsman: Scale, officer: UserRoundCheck,
-  gap: CircleDashed, says: Quote, card: CreditCard, bell: Bell, board: Grid3x3, points: ListChecks, write: PenLine, wait: Hourglass, half: ScissorsLineDashed, steps: Route, proof: ShieldCheck, check: FileSearch, mail: Mail, web: Globe, home: House, book: BookOpen, close: X,
+  gap: CircleDashed, says: Quote, card: CreditCard, bell: Bell, board: Grid3x3, points: ListChecks, write: PenLine, wait: Hourglass, half: ScissorsLineDashed, steps: Route, proof: ShieldCheck, check: FileSearch, mail: Mail, web: Globe, home: House, book: BookOpen, close: X, search: Search, share: Share2, copy: Copy, print: Printer, play: Play, done: Check, open: ExternalLink, goto: ArrowUpRight, upload: Upload, sample: Sparkles, scan: ScanText, again: RotateCcw, enter: CornerDownLeft,
 };
 const { name, size = 20 } = Astro.props as { name: string; size?: number };
 const I = set[name];

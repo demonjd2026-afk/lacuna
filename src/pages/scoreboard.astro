@@ -2,6 +2,7 @@
 import Page from '../layouts/Page.astro';
 import Tabs from '../components/Tabs.astro';
 import Icon from '../components/Icon.astro';
+import ByPoint from '../components/ByPoint.astro';
 import PunchCard from '../components/PunchCard.astro';
 import { issuers, totals } from '../data';
 import { RULES } from '../data/rules';
@@ -11,18 +12,19 @@ const n = (id: string) => issuers.filter((i) => (i.findings as any)[id].verdict 
   <section style="padding-top:clamp(28px,4vw,56px)">
     <div class="wrap">
       <div class="head">
-        <h1 style="font-size:clamp(2.3rem,4.6vw,4.6rem)">Ten points, {issuers.length} issuers, {totals.missing} holes</h1>
+        <h1 style="font-size:clamp(2.05rem,3.7vw,4rem)">Ten points, {issuers.length} issuers, {totals.missing} holes</h1>
         <p class="soft">We looked for ten things RBI’s card rules give you, or say card terms should contain. A hole means that issuer’s Most Important Terms and Conditions do not mention it.</p>
       </div>
     </div>
   </section>
   <section class="stage two">
-    <Tabs label="Scoreboard views" items={[{ id: 'board', label: 'The board', icon: 'board' }, { id: 'points', label: 'The ten points', icon: 'points', n: 10 }]} />
+    <Tabs label="Scoreboard views" items={[{ id: 'board', label: 'By issuer', icon: 'card' }, { id: 'by-point', label: 'By point', icon: 'points' }, { id: 'points', label: 'What each point means', icon: 'book' }]} />
     <div id="board"><PunchCard /></div>
+    <div id="by-point"><ByPoint /></div>
     <div id="points">
     <ol class="rules">
       {RULES.map((r) => (
-        <li>
+        <li id={`pt-${r.id}`}>
           <div class="t"><span class="tile"><Icon name={r.id} size={23} /></span><h3>{r.title}</h3></div>
           <div><p>{r.gives}</p><p class="soft">{r.why}</p></div>
           <p class="soft meta">{r.basis === 'contents' ? 'RBI says card terms should contain this.' : 'A right you hold. The terms do not have to repeat it.'} Left out by {n(r.id)} of {issuers.length}.</p>
@@ -34,8 +36,8 @@ const n = (id: string) => issuers.filter((i) => (i.findings as any)[id].verdict 
 </Page>
 <style>
   .two { padding: clamp(14px, 1.6vw, 28px); } .two > :global(.tabs) { margin-bottom: clamp(14px, 1.4vw, 24px); }
-  .rules { list-style: none; padding: 0 clamp(6px, 1.4vw, 26px); } .rules li:first-child { border-top: 0; }
-  .rules li { display: grid; grid-template-columns: 1.1fr 1.6fr 1fr; gap: 12px 40px; padding: 26px 0; border-top: 1px solid var(--line); }
+  .rules { list-style: none; padding: 0 clamp(6px, 1.4vw, 26px); } .rules li:first-child { border-top: 0; } .rules li:target { background: color-mix(in srgb, var(--gap) 13%, transparent); box-shadow: inset 0 0 0 1px var(--gap); }
+  .rules li { display: grid; grid-template-columns: 1.1fr 1.6fr 1fr; gap: 12px 40px; padding: 20px 14px; margin-inline: -14px; border-radius: 14px; scroll-margin-top: 170px; border-top: 1px solid var(--line); }
   .t { display: flex; gap: 18px; align-items: center; align-self: start; } .rules p + p { margin-top: 8px; } .meta { font-size: .95rem; }
   @media (max-width: 860px) { .rules li { grid-template-columns: 1fr; } }
 </style>

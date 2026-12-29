@@ -22,5 +22,5 @@ export async function shareCard(s: { name: string; n: number; v: string[] }): Pr
   const data = { files: [file], text: `${s.name}’s card terms leave out ${s.n} of 10 RBI points. ${location.href}` };
   if (navigator.canShare?.(data) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share(data); return 'Shared'; } catch { return 'Not shared'; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  return 'Image downloaded';
+  return 'Image saved to your downloads';
 }

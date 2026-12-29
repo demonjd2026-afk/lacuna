@@ -20,7 +20,10 @@ document.querySelectorAll<HTMLElement>('[data-tablist]').forEach((list) => {
     t.addEventListener('click', () => { pick(t, 'user'); history.replaceState(null, '', `${location.pathname}${location.search}#${p.id}`); });
     t.addEventListener('keydown', (e) => { const to = { ArrowRight: k + 1, ArrowDown: k + 1, ArrowLeft: k - 1, ArrowUp: k - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); const n = tabs[(to + tabs.length) % tabs.length]; n.focus(); pick(n, 'user'); });
   });
-  const fromLink = () => { const t = tabs.find((x) => `#${x.getAttribute('aria-controls')}` === location.hash); if (t) pick(t, 'load'); return !!t; };
+  const fromLink = () => {
+    const goal = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null, t = goal && tabs.find((x) => panel(x) === goal || panel(x).contains(goal));
+    if (!t) return false; pick(t, 'load'); if (panel(t) !== goal) requestAnimationFrame(() => goal!.scrollIntoView({ block: 'center' })); return true;
+  };
   if (!fromLink()) pick(open, 'load');
   addEventListener('hashchange', fromLink);
   new ResizeObserver(() => slide(list, open)).observe(list); document.fonts.ready.then(() => slide(list, open));

@@ -34,6 +34,8 @@ Read on 29 December 2026, across 277 pages.
 ## What it does
 
 - **Scoreboard.** Every issuer against every point. Select a mark to see the quote and open the page.
+- **By point.** The same checks turned round, so you can see which rights go missing most often.
+- **Quick search.** Press Ctrl+K or ⌘K to jump to any issuer, rule or page.
 - **Check my card.** Drop in any card's terms PDF. It is read inside your browser and never uploaded. No PDF to hand? **Try a sample** uses a made-up card.
 - **Exit desk.** Writes a closure letter that quotes the right paragraph, then counts seven working days and the ₹500 a day due after that.
 - **Watch list.** Leave an email to hear when an issuer's terms change. Sign-ups are open; alerts are not running yet.
@@ -42,7 +44,7 @@ Read on 29 December 2026, across 277 pages.
 
 You can point at a sentence that exists. You cannot point at one that does not, so most of the work went into not inventing gaps.
 
-1. **Two readings.** Each page is read as text and again as a picture. IndusInd's PDF stores 3,643 words but shows 7,472. A gap counts only if both readings miss it.
+1. **Two readings.** Each page is read as text and again as a picture. IndusInd's PDF stores 3,685 words but shows 7,481. A gap counts only if both readings miss it.
 2. **Proof.** Every quote must be on the page it cites. `npm run verify` checks this against the live PDFs.
 3. **Honest limits.** The checker spots PDFs that draw words as shapes, and says not to rely on the result until the second reading is done.
 4. **No model decides alone.** An open Hugging Face model (`bge-small-en-v1.5`) can search by meaning and show the closest passage. It never changes a verdict.

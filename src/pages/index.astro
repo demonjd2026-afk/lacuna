@@ -4,6 +4,8 @@ import Steps from '../components/Steps.astro';
 import Card3D from '../components/Card3D.astro';
 import Icon from '../components/Icon.astro';
 import Flow from '../components/Flow.astro';
+import Tabs from '../components/Tabs.astro';
+import ByPoint from '../components/ByPoint.astro';
 import PunchCard from '../components/PunchCard.astro';
 import { issuers, totals, missing, words } from '../data';
 import { RULE_TEXT } from '../data/ruletext';
@@ -20,8 +22,8 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
         {banks.map((b, n) => <button role="radio" aria-checked={n === 1 ? 'true' : 'false'} tabindex={n === 1 ? 0 : -1} data-id={b.id}>{b.name}</button>)}
       </div>
       <div class="row out">
-        <a class="btn go" href="/bank/axis">See what Axis Bank left out</a>
-        <a class="btn quiet" href="/check">Check another card</a>
+        <a class="btn go" href="/bank/axis"><Icon name="gap" size={18} /><span>See what Axis Bank left out</span></a>
+        <a class="btn quiet" href="/check"><Icon name="check" size={18} />Check another card</a>
       </div>
       <p class="say soft" aria-live="polite"></p>
     </div>
@@ -34,7 +36,9 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
         <h2>Every hole is something you were not told</h2>
         <p class="soft">{totals.checks} checks, {issuers.length} issuers, <b data-count={totals.missing}>{totals.missing}</b> gaps. Each mark is backed by a page you can open.</p>
       </div>
-      <PunchCard />
+      <Tabs label="Scoreboard views" items={[{ id: 'by-issuer', label: 'By issuer', icon: 'card' }, { id: 'by-point', label: 'By point', icon: 'points' }]} />
+      <div id="by-issuer"><PunchCard /></div>
+      <div id="by-point"><ByPoint /></div>
   </section>
 
   <section class="stage torn" id="half">
@@ -64,7 +68,7 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
       <ul data-rise="each">
         {issuers.map((i) => <li><a href={`/bank/${i.id}`} data-tilt aria-label={`${i.name}: ${missing(i).length} of 10 left out. Open the report.`}><Card3D i={i} /><span class="under"><b>{i.name}</b><span>Open the report</span></span></a></li>)}
       </ul>
-      <a class="panel other" href="/check"><b>Not on the wall?</b><span class="soft">Drop in any card’s terms PDF. It is read in your browser.</span><span class="btn">Check my card</span></a>
+      <a class="panel other" href="/check"><b>Not on the wall?</b><span class="soft">Drop in any card’s terms PDF. It is read in your browser.</span><span class="btn"><Icon name="check" size={18} />Check my card</span></a>
   </section>
 </Page>
 <script define:vars={{ banks, RULE_TEXT }}>window.__lacuna = { banks, text: RULE_TEXT };</script>
@@ -94,7 +98,7 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
   function choose(id: string) {
     current = banks.find((b) => b.id === id)!;
     radios.forEach((b) => { const on = b.dataset.id === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    go.href = `/bank/${id}`; go.textContent = `See what ${current.name} left out`;
+    go.href = `/bank/${id}`; go.querySelector('span')!.textContent = `See what ${current.name} left out`;
     say.textContent = `${current.name}: ${current.gaps.length} of 10 points left out.`;
     layout();
   }
@@ -117,25 +121,26 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
   .hero.flat .labels :global(span) { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #000; box-shadow: 0 0 0 3px var(--gap); }
   @keyframes rise { from { opacity: 0; scale: .6; } }
   .copy { position: relative; pointer-events: none; }
-  .copy > * { max-width: min(640px, 38vw); pointer-events: auto; }
-  h1 { font-size: clamp(2.6rem, 5.2vw, 6.2rem); } h1 span { display: inline-block; animation: word .9s calc(var(--n) * 65ms) both var(--ease); } @keyframes word { from { opacity: 0; transform: translateY(.5em) rotateX(-50deg); filter: blur(8px); } }
-  .lede { font-size: clamp(1.08rem, 1.45vw, 1.28rem); margin: 22px 0 26px; }
+  .copy > * { max-width: min(560px, 37vw); pointer-events: auto; }
+  h1 { font-size: clamp(2.3rem, 4.1vw, 4.7rem); } h1 span { display: inline-block; animation: word .9s calc(var(--n) * 65ms) both var(--ease); } @keyframes word { from { opacity: 0; transform: translateY(.5em) rotateX(-50deg); filter: blur(8px); } }
+  .lede { font-size: clamp(1.02rem, 1.15vw, 1.16rem); margin: 18px 0 24px; }
   .pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
   .pick button { border: 0; border-radius: 11px; padding: 10px 15px; background: color-mix(in srgb, var(--ground-3) 80%, transparent); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font-weight: 560; transition: background .2s; }
   .pick button:hover { background: var(--line); }
   .pick button[aria-checked=true] { background: var(--on); color: var(--on-text); }
   .say { margin-top: 18px; }
+  .stage > :global(.tabs) { margin-bottom: 18px; }
   html .torn { isolation: isolate; background: var(--flare); color: var(--ink); }
   .spybar { position: sticky; top: 85px; z-index: 15; display: flex; justify-content: center; padding: 12px 12px 0; margin-top: -76px; pointer-events: none; } .spybar .tabs { pointer-events: auto; background: color-mix(in srgb, var(--ground) 93%, transparent); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -22px #000c; }
   .torn canvas { position: absolute; inset: 0; z-index: -1; max-width: none; opacity: 0; transition: opacity .6s; } .torn canvas.on { opacity: 1; }
-  .torn h2 { margin-bottom: clamp(28px, 4vw, 60px); }
-  blockquote { margin: 0; font: 540 clamp(1.4rem, 2.85vw, 3.2rem)/1.2 var(--display); letter-spacing: -.025em; }
+  .torn h2 { margin-bottom: clamp(18px, 2vw, 30px); }
+  blockquote { margin: 0; font: 540 clamp(1.2rem, 1.95vw, 2.2rem)/1.32 var(--display); letter-spacing: -.025em; }
   .lost { display: block; width: 100%; margin-top: .32em; border: 0; padding: 0; background: none; text-align: left; font: inherit; letter-spacing: inherit; color: transparent; position: relative; }
   .lost span { background: var(--night); border-radius: .34em; padding: .02em .22em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: color .45s, background .45s; }
   .lost em { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 640 1.05rem/1 var(--body); letter-spacing: 0; background: var(--paper); color: var(--ink); padding: 16px 24px; border-radius: 12px; box-shadow: 0 14px 34px -12px #0009; white-space: nowrap; transition: top .5s var(--ease), scale .3s; }
   .lost:hover em { scale: 1.05; }
   .lost[aria-expanded=true] span { background: transparent; color: var(--ink); } .lost[aria-expanded=true] em { top: calc(100% + 46px); left: 0; translate: 0 -50%; }
-  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 72px); margin-top: clamp(96px, 8vw, 130px); font-size: 1.12rem; } .notes p { border-top: 2px solid var(--ink); padding-top: 16px; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 72px); margin-top: 92px; font-size: 1.02rem; } .notes p { border-top: 2px solid var(--ink); padding-top: 16px; }
   .wall { overflow: clip; }
   .wall ul { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(44px, 4.6vw, 84px) clamp(30px, 4.4vw, 80px); padding: 10px clamp(6px, 1.4vw, 26px) 0; }
   .wall li a { display: grid; gap: 30px; text-decoration: none; } .under { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; } .under b { font: 600 1.3rem/1.1 var(--display); letter-spacing: -.02em; } .under span { color: var(--text-2); text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--line); transition: color .2s, text-decoration-color .2s; } .wall li a:hover .under span { color: var(--text); text-decoration-color: var(--gap); }
