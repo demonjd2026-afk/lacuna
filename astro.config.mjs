@@ -24,7 +24,7 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://lacuna.jayanthdolai.workers.dev',
   output: 'static',
   integrations: [contentPolicy],
-  adapter: cloudflare({ imageService: 'passthrough' }),
+  adapter: cloudflare({ imageService: 'passthrough', remoteBindings: false }),
   session: { driver: sessionDrivers.memory() },
   devToolbar: { enabled: false },
 });

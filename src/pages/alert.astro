@@ -1,0 +1,98 @@
+---
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import { issuers } from '../data';
+const banks = issuers.map(({ id, name }) => ({ id, name }));
+const samples = [
+  { icon: 'up', label: 'A fee going up', text: 'Dear Customer, the annual fee on your credit card will be revised from Rs.499 to Rs.999 w.e.f. {soon}. The late payment charge will increase from Rs.700 to Rs.950. T&C apply.' },
+  { icon: 'gift', label: 'Rewards being cut', text: 'From {later}, complimentary airport lounge access will be discontinued on your credit card. Reward points on fuel will be capped at 500 a month.' },
+  { icon: 'scam', label: 'A scam', text: 'URGENT: Annual fee of Rs 4,999 will be charged to your credit card today. To cancel, share your OTP and card number at http://card-fee-refund.xyz/stop within 24 hours.' },
+];
+const faces = ['free-exit', 'maybe', 'benefit', 'better', 'unclear', 'scam'], art: Record<string, string> = { 'free-exit': 'exit', maybe: 'unsure', benefit: 'gift', better: 'down', unclear: 'search', scam: 'scam' };
+---
+<Page title="Fee alert: read a message from your bank | Lacuna" description="Paste a message about your credit card. Lacuna finds what is changing, checks the notice period, spots scam signs and tells you if you can leave free.">
+  <section class="wrap top-pad"><div class="head"><h1>Got a message about your card?</h1><p class="soft">Paste it here. We find what is changing, check that you got a month’s notice, look for signs of a scam and tell you whether you can leave free.</p></div></section>
+  <section class="stage desk">
+    <form class="note f">
+      <div class="field"><label for="text">The message</label><textarea id="text" rows="8" maxlength="3000" placeholder="Paste the SMS, email or app notice here" spellcheck="false"></textarea><small>It is read on your device. Nothing is sent unless you ask the AI reader.</small></div>
+      <div class="field"><label for="got">When did you get it?</label><input id="got" type="date" required /></div>
+      <div><p class="try">Or try a made-up one</p><div class="samples">{samples.map((s) => <button type="button" data-t={s.text}><Icon name={s.icon} size={18} />{s.label}</button>)}</div></div>
+    </form>
+    <div class="result panel" aria-live="polite">
+      <div class="empty"><span class="tile"><Icon name="message" size={22} /></span><h2>Your answer appears here</h2><p class="soft">Paste a message, or pick one of the made-up ones to see how it works.</p></div>
+      <div class="answer" hidden>
+        <div class="face">{faces.map((f) => <span class:list={['tile', 'big', { missing: f !== 'better' && f !== 'unclear' }]} data-f={f} hidden><Icon name={art[f]} size={28} /></span>)}<div><h2></h2><p class="why"></p></div></div>
+        <ul class="warn"></ul>
+        <div class="line" hidden><p class="cap"></p><div class="bar" aria-hidden="true"><i class="given"></i><i class="month"></i></div><div class="ends"><span class="a"></span><span class="b"></span></div></div>
+        <div class="found"></div>
+        <div class="row acts"><a class="btn leave" href="/exit"><Icon name="write" size={18} />Write my exit letter</a><button type="button" class="btn quiet ai"><Icon name="ai" size={18} />Ask the AI reader</button></div>
+        <p class="soft small aimsg" role="status"></p>
+        <p class="soft small">The AI reader is gpt-oss-120b, an open model running on Cloudflare. If you use it, we remove names, card digits, phone numbers, emails and links first. It can only point to words in your message. Our own code works out the dates, amounts and answer.</p>
+      </div>
+    </div>
+  </section>
+</Page>
+<script define:vars={{ banks }}>window.__banks = banks;</script>
+<script>
+  import { judge, notice, readMessage, settle, startDate, mask, type Reading } from '../engine/notice';
+  import { isoDay, longDay, parseDay } from '../scripts/exit';
+  import { work } from '../scripts/toast';
+  const banks = (window as any).__banks as { id: string; name: string }[], $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const text = $<HTMLTextAreaElement>('#text'), got = $<HTMLInputElement>('#got'), n = new Date(), today = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()));
+  got.value = isoDay(today); got.max = isoDay(today); let now: Reading | null = null, byAi = false;
+  const make = (tag: string, cls: string, t = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = t; return e; };
+  const SAY: Record<string, [string, string]> = {
+    'free-exit': ['You can leave free', 'This raises what you pay. RBI lets you close the card because of it, with no extra closure charge. Clear your dues first.'],
+    maybe: ['You may be able to leave free', 'Charges are changing, but the message does not say how. If any of them goes up for you, RBI lets you close the card with no extra closure charge. Look for the new charges on your bank’s website.'],
+    benefit: ['This cuts a benefit, not a charge', 'RBI’s free exit covers changes in charges. A cut in rewards is not clearly covered. You can still close the card at any time, but check your terms for a closure fee.'],
+    better: ['This looks good for you', 'The charge is going down, so the free exit does not apply here.'],
+    unclear: ['We did not find a change', 'Nothing here clearly says a charge or benefit is changing. If you think we missed it, ask the AI reader.'],
+    scam: ['This has signs of a scam', 'Do not reply, tap links or call numbers in it. Open your bank’s app, or call the number on the back of your card.'],
+  };
+  const DIR = { up: 'Going up', down: 'Going down', new: 'New charge', changed: 'Changing' } as const;
+  function show(r: Reading) {
+    const v = judge(r), a = $('.answer'); now = r; $('.empty').hidden = true; a.hidden = false; a.dataset.v = v;
+    document.querySelectorAll<HTMLElement>('.face .tile').forEach((t) => (t.hidden = t.dataset.f !== v)); $('.face h2').textContent = SAY[v][0]; $('.why').textContent = SAY[v][1];
+    $('.warn').replaceChildren(...r.warnings.map((w) => make('li', '', w.text)));
+    const line = $('.line'), can = v !== 'scam' && v !== 'unclear' && r.starts; line.hidden = !can;
+    if (can) {
+      const from = parseDay(got.value), k = notice(from, r.starts!), span = Math.max(k.days, Math.round((k.earliest.getTime() - from.getTime()) / 864e5), 1), full = Math.round((k.earliest.getTime() - from.getTime()) / 864e5), charge = r.changes.some((c) => c.kind === 'charge');
+      line.classList.toggle('short', k.short && charge); line.style.setProperty('--g', `${Math.max(0, Math.min(100, k.days / span * 100))}%`); line.style.setProperty('--m', `${full / span * 100}%`);
+      $('.cap').textContent = k.days < 0 ? `This started on ${longDay(r.starts!)}, before you got the message.` : !charge ? `It starts on ${longDay(r.starts!)}, ${k.days} days after you got the message.` : k.short ? `You got ${k.days} days’ notice. RBI asks for at least one month, so a change in charges should not start before ${longDay(k.earliest)}.` : `You got ${k.days} days’ notice, which meets RBI’s one-month minimum.`;
+      $('.ends .a').textContent = `Message: ${longDay(from)}`; $('.ends .b').textContent = `Starts: ${longDay(r.starts!)}`;
+    }
+    $('.found').replaceChildren(...(v === 'scam' ? [] : r.changes).map((c) => { const d = make('div', `one ${c.kind} ${c.dir}`), top = make('div', 'top-line'); top.append(make('b', '', c.kind === 'charge' ? DIR[c.dir] : 'Benefit')); if (c.kind === 'charge' && c.to) top.append(make('span', 'amt', c.from ? `${c.from} to ${c.to}` : c.to)); d.append(top, make('q', '', c.quote)); return d; }));
+    const go = $<HTMLAnchorElement>('.leave'); go.hidden = v !== 'free-exit' && v !== 'maybe'; go.href = `/exit?from=alert${r.issuer && banks.some((b) => b.id === r.issuer) ? `&bank=${r.issuer}` : ''}`;
+    $('.ai').hidden = v === 'scam'; $('.aimsg').textContent = byAi ? 'Read by the AI reader. Every line shown is quoted from your message.' : '';
+  }
+  const run = () => { byAi = false; if (text.value.trim().length < 20) { $('.answer').hidden = true; $('.empty').hidden = false; now = null; return; } show(readMessage(text.value)); };
+  text.addEventListener('input', run); got.addEventListener('input', run);
+  const later = (d: number) => longDay(new Date(today.getTime() + d * 864e5));
+  document.querySelectorAll<HTMLButtonElement>('.samples button').forEach((b) => b.addEventListener('click', () => { text.value = b.dataset.t!.replace('{soon}', later(16)).replace('{later}', later(45)); run(); if (innerWidth < 900) $('.result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  $('.leave').addEventListener('click', () => { const c = now?.changes.filter((x) => x.kind === 'charge' && x.dir !== 'down').map((x) => x.quote).join(' ').replace(/^dear [^,]{1,40},\s*/i, '') ?? ''; try { sessionStorage.setItem('lacuna.change', c.slice(0, 160)); } catch { /* they can type it */ } });
+  $('.ai').addEventListener('click', (e) => { const m = $('.aimsg'); m.textContent = 'Reading. This can take up to 20 seconds.'; work(e.currentTarget as HTMLButtonElement, async () => {
+    let j: any, ok = false; const sent = mask(text.value);
+    try { const r = await fetch('/api/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: sent }) }); ok = r.ok; j = await r.json(); } catch { j = { message: 'That did not go through. Check your connection and try again.' }; }
+    if (!ok) { m.textContent = j.message; return; }
+    const local = readMessage(text.value), s = j.start ? startDate(j.start) : undefined;
+    byAi = true; show({ ...local, changes: j.changes.map((c: any) => settle(c.kind, c.quote, c.direction)), ...(s ? { starts: s.date, startsQuote: s.quote } : {}) });
+    return j.changes.length ? 'AI reading done' : 'The AI reader found no change either';
+  }); });
+  $('form').addEventListener('submit', (e) => e.preventDefault());
+</script>
+<style>
+  .top-pad { padding-top: clamp(28px, 4vw, 56px); } [hidden] { display: none !important; }
+  .desk { padding: clamp(14px, 1.6vw, 28px); display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 20px; align-items: start; }
+  .f { padding: 26px; display: grid; gap: 20px; } textarea { resize: vertical; line-height: 1.55; min-height: 190px; } .try { font-weight: 600; margin-bottom: 8px; }
+  .samples { display: flex; flex-wrap: wrap; gap: 8px; } .samples button { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px #cbc9ea; font-weight: 560; transition: box-shadow .2s; } .samples button:hover { box-shadow: inset 0 0 0 1.5px var(--gap); }
+  .result { padding: clamp(20px, 2.4vw, 36px); min-height: 100%; } .empty { display: grid; justify-items: center; align-content: center; text-align: center; gap: 12px; min-height: 340px; } h2 { font-size: clamp(1.35rem, 1.8vw, 1.9rem); }
+  .answer { display: grid; gap: 20px; animation: in .4s var(--ease); } @keyframes in { from { opacity: 0; transform: translateY(10px); } }
+  .face { display: flex; gap: 18px; align-items: flex-start; } .face .big { width: 60px; height: 60px; border-radius: 18px; } .why { margin-top: 8px; color: var(--text-2); }
+  .answer[data-v='scam'] .big { color: #ff8fa8; box-shadow: inset 0 0 0 1.5px #ff4a75, 0 0 24px -3px #ff4a75aa; } .answer[data-v='benefit'] .big, .answer[data-v='maybe'] .big { box-shadow: inset 0 0 0 1.5px var(--pill); color: var(--pill); background: color-mix(in srgb, var(--pill) 14%, transparent); }
+  .warn { list-style: none; display: grid; gap: 8px; } .warn:empty { display: none; } .warn :global(li) { padding: 12px 15px; border-radius: 12px; background: color-mix(in srgb, #ff4a75 15%, transparent); box-shadow: inset 0 0 0 1px #ff4a7580; }
+  .line { display: grid; gap: 10px; } .bar { position: relative; height: 14px; border-radius: 9px; background: color-mix(in srgb, var(--pill) 16%, transparent); } .bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; } .given { width: var(--g); background: linear-gradient(90deg, #8f97ff, #a7f0cf); transition: width .9s var(--ease); } .short .given { background: var(--flare); } .bar .month { left: calc(var(--m) - 1.5px); right: auto; top: -5px; bottom: -5px; width: 3px; background: var(--text); border-radius: 2px; }
+  .ends { display: flex; justify-content: space-between; gap: 12px; font-size: .88rem; color: var(--text-2); } .cap { font-weight: 560; }
+  .found { display: grid; gap: 10px; } .found:empty { display: none; } .found :global(.one) { padding: 15px 17px; border-radius: 14px; background: color-mix(in srgb, var(--ground) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 8px; } .found :global(.top-line) { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; } .found :global(.up b), .found :global(.new b) { color: var(--alert); } .found :global(.amt) { font: 620 1.1rem/1.2 var(--display); } .found :global(q) { color: var(--text-2); overflow-wrap: anywhere; }
+  .small { font-size: .88rem; } .aimsg:empty { display: none; }
+  @media (max-width: 900px) { .desk { grid-template-columns: 1fr; } .f { padding: 20px; } .result { scroll-margin-top: 90px; } .empty { min-height: 200px; } }
+</style>

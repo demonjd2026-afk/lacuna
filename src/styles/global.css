@@ -256,3 +256,5 @@ html[data-theme='light'] .btn.quiet { background: linear-gradient(180deg, #fff, 
 .seek { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 9px 0 13px; border: 0; border-radius: 12px; color: var(--text-2); background: color-mix(in srgb, var(--ground-3) 46%, transparent); box-shadow: inset 0 0 0 1px var(--line); transition: color .2s, box-shadow .2s; } .seek:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--ok); } .seek kbd { padding: 3px 8px; border-radius: 7px; font: 580 .78rem/1.3 var(--body); background: var(--ground-3); }
 @media (max-width: 1240px) { .seek span, .seek kbd { display: none; } .seek { width: 44px; padding: 0; justify-content: center; } }
 html, main { overflow-x: clip; }
+@media (min-width: 1001px) and (max-width: 1180px) { .brand small { display: none; } .top .nav a { padding-inline: 10px; font-size: .92rem; } .top .cta { padding-inline: 13px; } }
+@media (max-width: 385px) { .brand small { display: none; } }

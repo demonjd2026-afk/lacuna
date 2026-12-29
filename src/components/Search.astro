@@ -7,7 +7,7 @@ const left = (id: string) => issuers.filter((i) => (i.findings as any)[id].verdi
 const groups = [
   { name: 'Card issuers', items: issuers.map((i) => ({ href: `/bank/${i.id}`, icon: 'card', text: i.name, more: `${count(i, 'missing')} of 10 left out`, also: 'bank report' })) },
   { name: 'Do something', items: [
-    { href: '/check', icon: 'check', text: 'Check my card’s PDF', more: '', also: 'upload mitc terms sample' }, { href: '/exit', icon: 'write', text: 'Write my exit letter', more: '', also: 'close cancel surrender email' },
+    { href: '/check', icon: 'check', text: 'Check my card’s PDF', more: '', also: 'upload mitc terms sample' }, { href: '/alert', icon: 'message', text: 'Read a message from my bank', more: '', also: 'fee alert sms email scam charges increase hike' }, { href: '/exit', icon: 'write', text: 'Write my exit letter', more: '', also: 'close cancel surrender email' },
     { href: '/exit#clock', icon: 'wait', text: 'Track my closure', more: '', also: 'clock seven days penalty late 500' }, { href: '/scoreboard', icon: 'board', text: 'Open the scoreboard', more: '', also: 'compare table' }, { href: '/method', icon: 'book', text: 'See how it works', more: '', also: 'method proof rbi source' } ] },
   { name: 'The ten points', items: RULES.map((r) => ({ href: `/scoreboard#pt-${r.id}`, icon: r.id, text: r.title, more: `${left(r.id)} of ${issuers.length} leave it out`, also: r.short })) },
 ];

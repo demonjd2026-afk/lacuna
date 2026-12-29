@@ -54,6 +54,7 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
   const today = () => { const n = new Date(); return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); };
   const pre = new URLSearchParams(location.search).get('bank'); if (pre && banks.some((b) => b.id === pre)) el('bank').value = pre;
   el('date').value = isoDay(today());
+  if (location.search.includes('from=alert')) try { const c = sessionStorage.getItem('lacuna.change'); if (c) el('change').value = c.slice(0, 160); } catch { /* type it in instead */ }
   const issuer = () => { const b = banks.find((x) => x.id === el('bank').value); return b ?? { id: 'other', name: el('other').value.trim() || '[Card issuer]', kind: 'bank' as const, close: { email: '', phone: '' } }; };
   function draw() {
     const i = issuer(), reason = (f.elements.namedItem('reason') as RadioNodeList).value as 'charges' | 'plain';

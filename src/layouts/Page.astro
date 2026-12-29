@@ -8,8 +8,8 @@ import '../styles/global.css';
 interface Props { title: string; description: string; image?: string }
 const { title, description, image = '/og.png' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const nav = [['/', 'Home', 'home'], ['/scoreboard', 'Scoreboard', 'board'], ['/exit', 'Exit desk', 'write'], ['/method', 'How it works', 'book']];
-const bar = [nav[0], nav[1], ['/check', 'Check', 'check'], nav[2], ['/method', 'Method', 'book']];
+const nav = [['/', 'Home', 'home'], ['/scoreboard', 'Scoreboard', 'board'], ['/alert', 'Fee alert', 'message'], ['/exit', 'Exit desk', 'write'], ['/method', 'How it works', 'book']];
+const bar = [nav[0], nav[1], ['/check', 'Check', 'check'], nav[2], nav[3]];
 const here = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined);
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 const og = Astro.site ? new URL(image, Astro.site).href : image;
