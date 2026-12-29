@@ -41,6 +41,7 @@ void main(){
   q -= pd * .22 * uPointer.z * exp(-pl*pl/9000.);
   vec2 st = q / uTex; 
   float t = texture2D(tText, fract(st)).r;
+  vec2 g = q/52. + vec2(uTime*.05, -uTime*.03); vec2 gi = floor(g); float h1 = hash(gi); float dust = step(.80,h1) * smoothstep(.055,.0,length(fract(g)-.5-.3*vec2(hash(gi+3.)-.5,hash(gi+9.)-.5))) * (.45+.55*sin(uTime*1.3+h1*60.));
   float left = (uFade < 2. ? 1. : pow(smoothstep(uFade*.72, uFade*1.12, p.x), 1.3));
   float edge = smoothstep(0., 90., p.y) * smoothstep(0., 150., uRes.y - p.y);
   float g1 = abs(sin(length(q - vec2(uRes.x*.86, -uRes.y*.2))*.09 + sin(atan(q.y,q.x-uRes.x*.6)*18.)*1.4));
@@ -49,6 +50,7 @@ void main(){
   vec3 c = GROUND + vec3(.03,.03,.11) * (1. - p.y/uRes.y) * left;
   vec3 ink = mix(INK*.62, mix(FLARE,GOLD,.55)*1.25, smoothstep(.10,.75,glow));
   c += ink * t * (.55 + .5*glow) * left * edge;
+  c += mix(vec3(.75,.78,1.), GOLD, smoothstep(.1,.6,glow)) * dust * .9 * left * edge;
   c += INK * guil * .7 * left * edge;
   c += fire * mix(.55, 1., edge);
   float lit = clamp(max(fire.r, max(fire.g, fire.b)), 0., 1.);
@@ -65,7 +67,7 @@ function paint(lines: string, dpr: number) {
   c.width = w * dpr; c.height = h * dpr;
   const x = c.getContext('2d')!;
   x.scale(dpr, dpr); x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
-  x.fillStyle = '#fff'; x.font = '520 15px "Geist Variable", sans-serif'; x.textBaseline = 'top';
+  x.fillStyle = '#fff'; x.font = '520 15px "Mona Sans Variable", sans-serif'; x.textBaseline = 'top';
   const words = lines.split(/\s+/); let i = 0;
   for (let y = 4; y < h - 12; y += 25.6) {
     let s = '';
@@ -90,10 +92,11 @@ export async function mountVoid(canvas: HTMLCanvasElement, text: string) {
   const tText = new Texture(gl, { image: art.c, generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR, wrapS: gl.REPEAT, wrapT: gl.REPEAT, flipY: false });
   const now = Array.from({ length: MAX }, () => [0, 0, 0] as [number, number, number]);
   let want: Hole[] = [];
-  const pointer = [0, 0, 0]; let press = 0;
+  const pointer = [0, 0, 0]; let press = 0; const aim = [0, 0], lean = [0, 0], shown = now.map(() => [0, 0, 0] as [number, number, number]);
+  const api = { set(h: Hole[]) { want = h; go(); }, lean: undefined as undefined | ((x: number, y: number) => void) };
   const program = new Program(gl, { vertex, fragment, uniforms: {
     tText: { value: tText }, uRes: { value: [1, 1] }, uTex: { value: [art.w, art.h] }, uTime: { value: 0 }, uFade: { value: 1 }, uLight: { value: isLight() },
-    uHole: { value: now }, uPointer: { value: pointer } } });
+    uHole: { value: shown }, uPointer: { value: pointer } } });
   const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
   const size = () => {
     const r = canvas.getBoundingClientRect();
@@ -102,8 +105,8 @@ export async function mountVoid(canvas: HTMLCanvasElement, text: string) {
     program.uniforms.uFade.value = r.width > 900 ? r.width * .46 : 1;
   };
   const host = canvas.parentElement!;
-  host.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); pointer[0] = e.clientX - r.left; pointer[1] = e.clientY - r.top; press = 1; });
-  host.addEventListener('pointerleave', () => { press = 0; });
+  host.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); pointer[0] = e.clientX - r.left; pointer[1] = e.clientY - r.top; press = 1; aim[0] = (pointer[0] / r.width - .5) * -.34; aim[1] = (pointer[1] / r.height - .5) * -.34; });
+  host.addEventListener('pointerleave', () => { press = 0; aim[0] = aim[1] = 0; });
   let raf = 0, seen = true, last = 0;
   const frame = (t: number) => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
@@ -114,6 +117,9 @@ export async function mountVoid(canvas: HTMLCanvasElement, text: string) {
       if (w) { if (n[2] < 1) { n[0] = w.x; n[1] = w.y; } n[0] += (w.x - n[0]) * k; n[1] += (w.y - n[1]) * k; n[2] += (w.r - n[2]) * k; }
       else n[2] += (0 - n[2]) * k;
     }
+    if (!still) for (const a of [0, 1]) lean[a] += (aim[a] - lean[a]) * k * .7;
+    now.forEach((n, i) => { shown[i][0] = n[0] + lean[0] * n[2]; shown[i][1] = n[1] + lean[1] * n[2]; shown[i][2] = n[2]; });
+    api.lean?.(lean[0], lean[1]);
     program.uniforms.uTime.value = still ? 0 : t / 1000;
     renderer.render({ scene: mesh });
     if (seen && !document.hidden && !still) raf = requestAnimationFrame(frame);
@@ -124,5 +130,5 @@ export async function mountVoid(canvas: HTMLCanvasElement, text: string) {
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); }).observe(host);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
   addEventListener('themechange', () => { program.uniforms.uLight.value = isLight(); renderer.render({ scene: mesh }); go(); });
-  return { set(h: Hole[]) { want = h; go(); } };
+  return api;
 }

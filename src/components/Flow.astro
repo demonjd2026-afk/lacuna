@@ -2,7 +2,7 @@
 import { issuers, totals } from '../data';
 const pages = issuers.reduce((n, i) => n + i.pages, 0);
 ---
-<figure>
+<figure data-rise>
   <svg class="wide" viewBox="0 0 1600 470" role="img" aria-label="A card terms PDF is read twice, as text and as pictures. Both readings are checked against ten RBI points. A quote must be found on its page to count as stated. If both readings miss a point, it is marked left out.">
     <defs>
       <radialGradient id="fc" r=".5"><stop offset=".52" stop-color="#ffd884"/><stop offset=".66" stop-color="#ff8238" stop-opacity=".55"/><stop offset="1" stop-color="#ff4a75" stop-opacity="0"/></radialGradient>
@@ -28,7 +28,7 @@ const pages = issuers.reduce((n, i) => n + i.pages, 0);
 </figure>
 <style>
   figure { margin: 0; } .wide { width: 100%; height: auto; } .tall { display: none; }
-  text { font-family: var(--display); text-anchor: middle; fill: var(--text); } .h { font-size: 25px; font-weight: 640; letter-spacing: -.02em; } .q { font-size: 17px; fill: var(--text-2); } .l { text-anchor: start; } .d { fill: #4a4e80; font-size: 17px; font-weight: 560; } .b { fill: #0c0e2b; font-size: 20px; font-weight: 640; }
+  text { font-family: var(--display); text-anchor: middle; fill: var(--text); } .h { font-size: 25px; font-weight: 640; letter-spacing: -.02em; } .q { font-size: 16px; fill: var(--text-2); } .l { text-anchor: start; } .d { fill: #4a4e80; font-size: 17px; font-weight: 560; } .b { fill: #0c0e2b; font-size: 20px; font-weight: 640; }
   .sheet { fill: var(--paper); } .back { fill: var(--pill); opacity: .45; } .box { fill: var(--ground-2); stroke: var(--line); stroke-width: 1.5; } .hot { stroke: #ff8238; } .pill { fill: var(--pill); }
   .ln path { stroke: var(--rule); stroke-width: 7; stroke-linecap: round; }
   .wire path { fill: none; stroke: var(--line); stroke-width: 3; } .pulse path { fill: none; stroke: #8f97ff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 26 400; animation: go 3.4s linear infinite; } .pulse .m { stroke: #ff8238; }

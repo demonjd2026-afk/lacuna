@@ -1,7 +1,7 @@
 ---
 const { issuer, name } = Astro.props;
 ---
-<form class="watch" novalidate>
+<form class="watch panel" novalidate>
   <h2>Hear when these terms change</h2>
   <p class="soft">Leave your email and we will write when {name}’s card terms change. Alerts are not running yet, so you are joining the first list.</p>
   <input type="hidden" name="issuer" value={issuer} />
@@ -30,6 +30,6 @@ const { issuer, name } = Astro.props;
 <style>
   h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 14px; }
   .line { display: flex; gap: 10px; margin: 20px 0 10px; }
-  .line input { box-shadow: 0 0 0 1px var(--edge); flex: 1; min-width: 0; border: 0; border-radius: 6px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
+  .line input { box-shadow: 0 0 0 1px var(--line); flex: 1; min-width: 0; border: 0; border-radius: 12px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
   .msg { min-height: 1.6em; color: var(--alert); } .hp { position: absolute; left: -9999px; } .small { font-size: .95rem; }
 </style>

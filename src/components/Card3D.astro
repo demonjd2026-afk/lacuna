@@ -1,0 +1,53 @@
+---
+/** A credit card with a slot for each RBI point. A missing point is a hole cut right through it. */
+import { RULES } from '../data/rules';
+import { count, type Issuer } from '../data';
+interface Props { i: Issuer; big?: boolean }
+const { i, big = false } = Astro.props;
+const n = count(i, 'missing'), k = i.id;
+const slots = RULES.map((r, x) => ({ x: 62 + x * 74.6, v: i.findings[r.id].verdict }));
+const hole = (x: number) => `M${x} 232a30 30 0 0 1 60 0v132a30 30 0 0 1 -60 0Z`;
+const plate = 'M44 0H812a44 44 0 0 1 44 44V496a44 44 0 0 1 -44 44H44a44 44 0 0 1 -44 -44V44a44 44 0 0 1 44 -44Z' + slots.filter((s) => s.v === 'missing').map((s) => hole(s.x)).join('');
+const depth = big ? 14 : 10;
+---
+<div class:list={['card3d', `vt-${k}`, { big }]} role="img" aria-label={`A card with ${n} of ten slots cut out, one for each point ${i.name} leaves out`}>
+  <div class="tilt">
+    <span class="halo"></span><span class="light"></span>
+    {Array.from({ length: depth }, (_, d) => <svg class="edge" viewBox="0 0 856 540" style={`transform:translateZ(${-(depth - d) * (big ? 2.5 : 1.7)}px)`}><path d={plate} fill-rule="evenodd" /></svg>)}
+    <svg class="face" viewBox="0 0 856 540">
+      <defs>
+        <linearGradient id={`m-${k}`} x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34397f"/><stop offset=".38" stop-color="#171a49"/><stop offset=".62" stop-color="#1d215a"/><stop offset="1" stop-color="#0c0e2e"/></linearGradient>
+        <linearGradient id={`s-${k}`} class="sheen" gradientUnits="userSpaceOnUse" x1="-200" y1="0" x2="760" y2="420"><stop offset=".2" stop-color="#8f97ff" stop-opacity="0"/><stop offset=".4" stop-color="#8f97ff" stop-opacity=".42"/><stop offset=".5" stop-color="#ff7d9c" stop-opacity=".34"/><stop offset=".58" stop-color="#ffcf70" stop-opacity=".36"/><stop offset=".78" stop-color="#ffcf70" stop-opacity="0"/></linearGradient>
+        <pattern id={`f-${k}`} width="13" height="540" patternUnits="userSpaceOnUse"><path d="M0 0h1.4v540H0z" fill="#fff" opacity=".055"/><path d="M8 0h5v540H8z" fill="#000" opacity=".10"/></pattern>
+        <linearGradient id={`p-${k}`} x2="0" y2="1"><stop stop-color="#b9beff"/><stop offset="1" stop-color="#6a71e6"/></linearGradient>
+      </defs>
+      <path d={plate} fill-rule="evenodd" fill={`url(#m-${k})`} />
+      <path d={plate} fill-rule="evenodd" fill={`url(#f-${k})`} />
+      <path d={plate} fill-rule="evenodd" fill={`url(#s-${k})`} />
+      <rect x="1" y="1" width="854" height="538" rx="43" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2" />
+      <text x="58" y="98" class="nm">{i.name}</text>
+      {slots.map((s) => s.v === 'missing'
+        ? <path d={hole(s.x)} fill="none" stroke="#ffb35c" stroke-width="3.5" />
+        : <><path d={hole(s.x)} fill="#070820" fill-opacity=".5" /><rect x={s.x + 12} y={s.v === 'partial' ? 298 : 218} width="36" height={s.v === 'partial' ? 80 : 160} rx="18" fill={`url(#p-${k})`} /></>)}
+      <text x="58" y="472" class="ct">{n} of 10 left out</text>
+    </svg>
+  </div>
+</div>
+<style>
+  .card3d { perspective: 1100px; width: 100%; aspect-ratio: 856 / 540; }
+  .tilt { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, 9deg)) rotateY(var(--ry, -15deg)); }
+  .tilt > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  svg { overflow: visible; } .edge path { fill: #5359b4; } .edge:nth-of-type(odd) path { fill: #2c3178; }
+  .light { transform: translateZ(-78px); border-radius: 60px; background: radial-gradient(60% 80% at 34% 40%, #fff2cf, transparent 60%), radial-gradient(60% 90% at 76% 66%, #ff4a75, transparent 70%), linear-gradient(100deg, #ffd884, #ff8a34 50%, #ff4a75); filter: blur(16px) saturate(1.1); inset: 7% 4% !important; width: auto !important; height: auto !important; }
+  .halo { transform: translateZ(-90px); inset: -5% -4% !important; width: auto !important; height: auto !important; border-radius: 50%; background: radial-gradient(closest-side, #ff8a3466, #ff4a7533 55%, transparent); }
+  .nm { font: 620 46px var(--display); font-stretch: 108%; letter-spacing: -.02em; fill: #f6f5ff; } .ct { font: 560 34px var(--display); fill: #ffcf70; }
+  .big { filter: drop-shadow(0 50px 60px #02031299); }
+  @media (max-width: 860px) { .card3d { --ry: -10deg; --rx: 6deg; } }
+</style>
+<style is:global>
+  .vt-hdfc { view-transition-name: card-hdfc; } .vt-axis { view-transition-name: card-axis; } .vt-idfc { view-transition-name: card-idfc; } .vt-indusind { view-transition-name: card-indusind; } .vt-rbl { view-transition-name: card-rbl; } .vt-sbicard { view-transition-name: card-sbicard; }
+</style>
+<script>
+  import { mountCards } from '../scripts/cards';
+  mountCards();
+</script>

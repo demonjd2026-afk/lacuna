@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/geist/index.css';
+import '@fontsource-variable/mona-sans/wdth.css';
 import Mark from '../components/Mark.astro';
 import { issuers } from '../data';
 import '../styles/global.css';
@@ -28,6 +28,7 @@ const og = Astro.site ? new URL(image, Astro.site).href : image;
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <canvas class="aura" aria-hidden="true"></canvas>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="wrap">
@@ -60,13 +61,15 @@ const og = Astro.site ? new URL(image, Astro.site).href : image;
           <li><a href="https://github.com/demonjd2026-afk/lacuna">Code and data on GitHub</a></li>
         </ul></nav>
       </div>
-      <svg class="word" viewBox="0 0 1200 226" role="img" aria-label="Lacuna"><text x="600" y="206" text-anchor="middle" textLength="1184" lengthAdjust="spacingAndGlyphs">Lac<tspan dx="92">una</tspan></text><circle cx="593" cy="141" r="43" /></svg>
       <div class="wrap fine">
         <p>“Left out” means we did not find it in that document. It does not mean the issuer broke a rule, and the point may be covered elsewhere. This is information, not legal advice. Lacuna is independent and is not connected to RBI or any card issuer.</p>
-        <p>Built for IRYS Prove &amp; Build</p>
+        <p>Built by <a href="https://www.linkedin.com/in/jayanth-dolai-7b115213a/" rel="author">Jayanth Dolai</a> for IRYS Prove &amp; Build</p>
       </div>
     </footer>
     <script>
+      import { mountFlute } from '../scripts/flute';
+      import '../scripts/motion';
+      mountFlute(document.querySelector<HTMLCanvasElement>('.aura')!, false);
       const root = document.documentElement, b = document.querySelector<HTMLButtonElement>('.theme')!;
       const name = () => { const light = root.dataset.theme === 'light'; b.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme'); document.querySelector('meta[name=theme-color]')!.setAttribute('content', light ? '#f1f0fb' : '#090a20'); };
       const flip = () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('lacuna.theme', root.dataset.theme); } catch { /* choice lasts for this page only */ } name(); dispatchEvent(new CustomEvent('themechange')); };
@@ -74,7 +77,8 @@ const og = Astro.site ? new URL(image, Astro.site).href : image;
       b.addEventListener('click', () => {
         if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return flip();
         const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-        document.startViewTransition(flip).ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 700, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' }));
+        root.classList.add('turning'); const turn = document.startViewTransition(flip); turn.finished.finally(() => root.classList.remove('turning'));
+        turn.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 700, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' }));
       });
     </script>
   </body>

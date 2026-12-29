@@ -9,7 +9,7 @@ const n = (id: string) => issuers.filter((i) => (i.findings as any)[id].verdict 
   <section class="pad" style="padding-top:clamp(28px,4vw,56px)">
     <div class="wrap">
       <div class="head">
-        <h1 style="font-size:clamp(2.3rem,5vw,4.4rem)">Ten points, {issuers.length} issuers, {totals.missing} holes</h1>
+        <h1 style="font-size:clamp(2.3rem,4.6vw,4.6rem)">Ten points, {issuers.length} issuers, {totals.missing} holes</h1>
         <p class="soft">We looked for ten things RBI’s card rules give you, or say card terms should contain. A hole means that issuer’s Most Important Terms and Conditions do not mention it.</p>
       </div>
       <PunchCard />
@@ -17,7 +17,7 @@ const n = (id: string) => issuers.filter((i) => (i.findings as any)[id].verdict 
   </section>
   <section class="wrap">
     <h2>What we looked for</h2>
-    <ol class="rules">
+    <ol class="rules" data-rise="each">
       {RULES.map((r) => (
         <li>
           <h3>{r.title}</h3>

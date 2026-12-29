@@ -6,8 +6,8 @@
 import type { RuleId } from '../data/rules';
 import { normalise } from '../engine';
 
-const MODEL = 'Xenova/bge-small-en-v1.5';
-const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
+const MODEL = 'bge-small-en-v1.5';
+const LIB = '/vendor/transformers/transformers.min.js';
 const ASK: Record<RuleId, string> = {
   exit: 'The cardholder may close the card with no closure fee because the bank increased its charges.',
   notice: 'The bank will give at least one month of notice before changing fees and charges.',
@@ -30,7 +30,20 @@ export function passages(pages: string[], size = 60, step = 40) {
 
 export async function secondLook(pages: string[], rules: RuleId[], tell: (s: string) => void): Promise<Near[]> {
   tell('Fetching the reading model (about 34 MB, once)');
-  const { pipeline } = await import(/* @vite-ignore */ LIB);
+  const { pipeline, env } = await import(/* @vite-ignore */ LIB);
+  env.allowRemoteModels = false; env.allowLocalModels = true; env.localModelPath = '/models/'; env.useBrowserCache = false;
+  env.backends.onnx.wasm.wasmPaths = new URL('/vendor/transformers/', location.href).href;
+  // The host allows 25 MB a file, so the model is stored in two parts and joined here.
+  env.useCustomCache = true;
+  env.customCache = {
+    async match(key: string) {
+      if (!String(key).endsWith('model_quantized.onnx')) return undefined;
+      const parts = await Promise.all([0, 1].map((n) => fetch(`/models/${MODEL}/onnx/model_quantized.onnx.${n}`)));
+      if (parts.some((p) => !p.ok)) throw new Error('model part missing');
+      return new Response(new Blob(await Promise.all(parts.map((p) => p.blob()))));
+    },
+    async put() { /* the browser's own cache keeps the parts */ },
+  };
   const embed = await pipeline('feature-extraction', MODEL, { dtype: 'q8' });
   const ps = passages(pages), vecs: number[][] = [];
   for (let i = 0; i < ps.length; i += 16) {

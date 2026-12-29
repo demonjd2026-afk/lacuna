@@ -2,7 +2,7 @@
  * Second reading. Some PDFs draw words as shapes, so a program that reads the file
  * misses them. This turns each page into a picture and reads that, inside the browser.
  */
-const LIB = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.esm.min.js';
+const LIB = '/vendor/tesseract/tesseract.esm.min.js';
 
 /** Pages where far more is drawn than written: the sign of text saved as shapes. */
 export async function drawnPages(pdf: any, texts: string[]): Promise<number[]> {
@@ -20,7 +20,7 @@ export async function drawnPages(pdf: any, texts: string[]): Promise<number[]> {
 export async function readAsPictures(pdf: any, tell: (done: number, of: number) => void): Promise<string[]> {
   const mod = await import(/* @vite-ignore */ LIB), T = mod.default ?? mod;
   const size = Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
-  const team = await Promise.all(Array.from({ length: size }, () => T.createWorker('eng')));
+  const team = await Promise.all(Array.from({ length: size }, () => T.createWorker('eng', 1, { workerPath: new URL('/vendor/tesseract/worker.min.js', location.href).href, corePath: new URL('/vendor/tesseract', location.href).href, langPath: new URL('/vendor/tesseract', location.href).href, workerBlobURL: false })));
   const out: string[] = Array(pdf.numPages).fill(''); let next = 1, done = 0;
   tell(0, pdf.numPages);
   try {

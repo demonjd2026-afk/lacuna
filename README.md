@@ -61,7 +61,8 @@ Claude read the contracts, drafted the findings and wrote most of the code. The 
 |---|---|---|
 | Rule engine | `src/engine` | Browser, tests |
 | Findings and rules | `src/data` | Built into static pages |
-| Second reading, search by meaning | `src/scripts/ocr.ts`, `semantic.ts` | Browser |
+| Second reading, search by meaning | `src/scripts/ocr.ts`, `semantic.ts` | Browser, with models served from this site |
+| 3D cards, ribbed glass, bending text | `src/components/Card3D.astro`, `src/scripts/flute.ts`, `void.ts` | Browser (CSS 3D, WebGL) |
 | Letter and deadline maths | `src/scripts/exit.ts` | Browser |
 | Sign-ups and daily counts | `src/pages/api` | Cloudflare Workers, D1 |
 
@@ -82,6 +83,12 @@ npm test
 
 PDFs, letters and closure dates stay on your device. The server stores an email and issuer if you join the watch list, and a daily count of checks. Nothing else.
 
+## Security
+
+- Every page has a content policy that blocks scripts from anywhere else. Lacuna makes no requests to other sites; the models and readers it uses are in this repo.
+- Sign-ups accept same-site requests only, are limited to 10 a minute, and use bound database queries.
+- `npm audit` reports no known vulnerabilities as of 30 December 2026.
+
 ## Licence
 
-MIT. The card terms belong to their issuers; this repo holds short quotes and links, not copies. This is information, not legal advice. Lacuna is not connected to RBI or any card issuer.
+MIT. The card terms belong to their issuers; this repo holds short quotes and links, not copies. Bundled models and readers are listed in [THIRD_PARTY.md](THIRD_PARTY.md). This is information, not legal advice. Lacuna is not connected to RBI or any card issuer.

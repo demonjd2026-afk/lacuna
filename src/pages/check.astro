@@ -6,7 +6,7 @@ const rules = RULES.map(({ id, title, gives, basis }) => ({ id, title, gives, ba
 <Page title="Check my card’s terms | Lacuna" description="Drop in any Indian credit card’s terms PDF. Lacuna finds what it leaves out, in your browser, without uploading it.">
   <section class="wrap top-pad">
     <div class="head"><h1>Check the card in your wallet</h1><p class="soft">Find your card’s Most Important Terms and Conditions on the issuer’s website, save the PDF and drop it here. It is read inside your browser and never uploaded.</p></div>
-    <div class="drop" id="drop">
+    <div class="drop panel" id="drop">
       <input type="file" id="file" accept="application/pdf,.pdf" class="vh" />
       <svg viewBox="0 0 120 150" aria-hidden="true"><path d="M10 6h72l28 28v110H10z" fill="#f0effb"/><path d="M82 6v28h28" fill="var(--rule)"/><g stroke="#a9a7d6" stroke-width="4" stroke-linecap="round"><path d="M24 50h72M24 64h72M24 78h16M80 78h16M24 92h12M84 92h12M24 106h16M80 106h16M24 122h72"/></g><circle cx="60" cy="92" r="19" fill="#000" stroke="#ff8238" stroke-width="4"/></svg>
       <div><label for="file" class="btn">Choose a PDF</label><button class="btn quiet" id="sample">Try a sample</button><p class="soft">You can also drop a PDF anywhere in this box, up to 25 MB. The sample is a made-up card, so you can see how this works.</p><p id="msg" role="status"></p></div>
@@ -104,9 +104,9 @@ const rules = RULES.map(({ id, title, gives, basis }) => ({ id, title, gives, ba
   });
 </script>
 <style>
-  .top-pad { padding-top: clamp(28px, 4vw, 56px); } h1 { font-size: clamp(2.6rem, 6.4vw, 7rem); }
-  .drop { display: flex; align-items: center; gap: clamp(24px, 5vw, 64px); padding: clamp(28px, 5vw, 60px); border: 2px dashed var(--line); border-radius: 10px; background: var(--ground-2); transition: border-color .2s, background .2s; }
-  .drop.over { border-color: var(--gap); background: var(--ground-3); }
+  .top-pad { padding-top: clamp(28px, 4vw, 56px); } h1 { font-size: clamp(2.4rem, 5.4vw, 6rem); }
+  .drop { display: flex; align-items: center; gap: clamp(24px, 5vw, 64px); padding: clamp(28px, 5vw, 60px); outline: 2px dashed var(--line); outline-offset: -12px; transition: outline-color .2s; }
+  .drop.over { outline-color: var(--gap); }
   .drop svg { width: clamp(84px, 12vw, 140px); flex: none; transition: transform .4s var(--ease); } .drop.over svg { transform: rotate(-6deg) scale(1.08); }
   .drop div { display: grid; gap: 14px; justify-items: start; max-width: 340px; } #msg { color: var(--alert); min-height: 1.6em; }
   .drop { min-height: 46vh; } .looks { list-style: none; margin-left: auto; display: grid; gap: 0; flex: 1 1 380px; max-width: 760px; } .looks li { padding: 10px 0; border-top: 1px solid var(--line); color: var(--text-2); }

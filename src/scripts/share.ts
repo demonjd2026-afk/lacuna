@@ -4,7 +4,7 @@ export async function shareCard(s: { name: string; n: number; v: string[] }): Pr
   const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d')!;
   x.fillStyle = '#090a20'; x.fillRect(0, 0, 1200, 630);
   x.fillStyle = '#f6f5ff'; x.textBaseline = 'alphabetic';
-  let size = 78; const line = `${s.name}`; const d = '"Geist Variable", sans-serif', b = '"Geist Variable", sans-serif';
+  let size = 78; const line = `${s.name}`; const d = '"Mona Sans Variable", sans-serif', b = '"Mona Sans Variable", sans-serif';
   do { x.font = `650 ${size}px ${d}`; size -= 2; } while (x.measureText(line).width > 1060);
   x.fillText(line, 70, 140);
   x.font = `650 58px ${d}`; x.fillStyle = '#ff8238'; x.fillText(`leaves out ${s.n} of 10`, 70, 214);
