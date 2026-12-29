@@ -1,12 +1,15 @@
 ---
 import '@fontsource-variable/mona-sans/wdth.css';
+import Icon from '../components/Icon.astro';
 import Mark from '../components/Mark.astro';
 import { issuers } from '../data';
 import '../styles/global.css';
 interface Props { title: string; description: string; image?: string }
 const { title, description, image = '/og.png' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const nav = [['/', 'Home'], ['/scoreboard', 'Scoreboard'], ['/exit', 'Exit desk'], ['/method', 'How it works']];
+const nav = [['/', 'Home', 'home'], ['/scoreboard', 'Scoreboard', 'board'], ['/exit', 'Exit desk', 'write'], ['/method', 'How it works', 'book']];
+const bar = [nav[0], nav[1], ['/check', 'Check', 'check'], nav[2], ['/method', 'Method', 'book']];
+const here = (href: string) => ((href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined);
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 const og = Astro.site ? new URL(image, Astro.site).href : image;
 ---
@@ -14,7 +17,7 @@ const og = Astro.site ? new URL(image, Astro.site).href : image;
 <html lang="en-IN" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline>try { const t = localStorage.getItem('lacuna.theme'); if (t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -37,7 +40,7 @@ const og = Astro.site ? new URL(image, Astro.site).href : image;
           <span><b>Lacuna</b><small>Find what your contract left out</small></span>
         </a>
         <nav class="nav" aria-label="Main">
-          {nav.map(([href, label]) => <a href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>{label}</a>)}
+          {nav.map(([href, label]) => <a href={href} aria-current={here(href)}>{label}</a>)}
         </nav>
         <div class="tools">
           <button class="theme" type="button" aria-label="Use light theme"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="flare" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd884"/><stop offset=".5" stop-color="#ff9a3f"/><stop offset="1" stop-color="#ff5470"/></linearGradient></defs><circle class="sun" cx="16" cy="16" r="13"/><circle class="moon" cx="16" cy="16" r="11.4"/></svg></button>
@@ -46,6 +49,7 @@ const og = Astro.site ? new URL(image, Astro.site).href : image;
       </div>
     </header>
     <main id="main"><slot /></main>
+    <nav class="dock" aria-label="Main">{bar.map(([href, label, icon]) => <a href={href} class:list={[{ go: href === '/check' }]} aria-current={here(href)}><Icon name={icon} size={22} /><span>{label}</span></a>)}</nav>
     <footer class="foot">
       <div class="wrap grid">
         <div class="lead">
@@ -69,6 +73,7 @@ const og = Astro.site ? new URL(image, Astro.site).href : image;
     <script>
       import { mountFlute } from '../scripts/flute';
       import '../scripts/motion';
+      import '../scripts/tabs';
       mountFlute(document.querySelector<HTMLCanvasElement>('.aura')!, false);
       const root = document.documentElement, b = document.querySelector<HTMLButtonElement>('.theme')!;
       const name = () => { const light = root.dataset.theme === 'light'; b.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme'); document.querySelector('meta[name=theme-color]')!.setAttribute('content', light ? '#f1f0fb' : '#090a20'); };

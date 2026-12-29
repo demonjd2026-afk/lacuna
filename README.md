@@ -68,6 +68,8 @@ Claude read the contracts, drafted the findings and wrote most of the code. The 
 
 Pages are static and served from Cloudflare's edge. Reading a PDF costs the server nothing, because the visitor's browser does the work.
 
+Icons are from [Lucide](https://lucide.dev) (ISC).
+
 ## Run it
 
 Needs Node 22 or later.

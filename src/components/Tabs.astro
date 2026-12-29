@@ -1,0 +1,10 @@
+---
+/** Tab strip. Without scripts every panel stays visible, so nothing is ever locked away. */
+import Icon from './Icon.astro';
+interface Props { label: string; items: { id: string; label: string; icon: string; n?: number }[] }
+const { label, items } = Astro.props;
+---
+<div class="tabs" role="tablist" aria-label={label} data-tablist>
+  <span class="mark" aria-hidden="true"></span>
+  {items.map((t, k) => <button role="tab" type="button" id={`tab-${t.id}`} aria-controls={t.id} aria-selected={k === 0 ? 'true' : 'false'} tabindex={k === 0 ? 0 : -1}><Icon name={t.icon} size={19} />{t.label}{t.n !== undefined && <b>{t.n}</b>}</button>)}
+</div>

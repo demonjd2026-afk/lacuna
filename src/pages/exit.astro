@@ -1,4 +1,5 @@
 ---
+import Tabs from '../components/Tabs.astro';
 import Page from '../layouts/Page.astro';
 import { issuers } from '../data';
 const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, close }));
@@ -6,7 +7,10 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
 <Page title="Exit desk: write your card closure letter | Lacuna" description="Write a credit card closure letter that quotes the RBI rule, then track the seven working days your bank has to act.">
   <section class="wrap top-pad">
     <div class="head"><h1>Leave with the rule in your hand</h1><p class="soft">Fill this in and the letter writes itself. It stays in your browser. We never see it.</p></div>
-    <div class="desk">
+  </section>
+  <section class="stage two">
+    <div class="noprint"><Tabs label="Exit desk" items={[{ id: 'letter-desk', label: 'Write the letter', icon: 'write' }, { id: 'clock', label: 'Track the closure', icon: 'wait' }]} /></div>
+    <div class="desk" id="letter-desk">
       <form class="note f">
         <div class="field"><label for="bank">Card issuer</label><select id="bank" name="bank">{banks.map((b) => <option value={b.id}>{b.name}</option>)}<option value="other">Another issuer</option></select></div>
         <div class="field other" hidden><label for="other">Issuer’s name</label><input id="other" name="other" maxlength="60" /></div>
@@ -28,15 +32,14 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
         <p class="soft small" id="where"></p>
       </div>
     </div>
-  </section>
-
-  <section class="wrap track noprint" id="clock">
+    <div class="track noprint" id="clock">
     <div class="head"><h2>Then start the clock</h2><p class="soft">Press start on the day you send it. We count seven working days, then ₹500 for every day after that.</p></div>
     <div class="clock panel">
       <div class="days" id="days" aria-hidden="true"></div>
       <p id="status" role="status"></p>
       <div class="row"><button class="btn" id="start">Start the clock</button><button class="btn quiet" id="stop" hidden>Card closed, clear this</button></div>
       <p class="soft small">Skips Sundays and the second and fourth Saturday. It does not know public holidays, so allow for those. The ₹500 applies only if you owe nothing on the card. Your dates are saved on this device only.</p>
+    </div>
     </div>
   </section>
 </Page>
@@ -81,6 +84,7 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
 </script>
 <style>
   .top-pad { padding-top: clamp(28px, 4vw, 56px); } h1 { font-size: clamp(2.4rem, 5.4vw, 6rem); }
+  .two { padding: clamp(14px, 1.6vw, 28px); } .two .tabs, .two > .noprint { margin-bottom: clamp(14px, 1.4vw, 24px); }
   .desk { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 28px; align-items: start; }
   .f { padding: 30px; display: grid; gap: 20px; }
   fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; } legend { font-weight: 600; padding: 0 0 8px; }
@@ -90,7 +94,7 @@ const banks = issuers.map(({ id, name, kind, close }) => ({ id, name, kind, clos
   .paper { background: #ffffff; color: var(--ink); border-radius: 16px; padding: clamp(22px, 3.6vw, 48px); box-shadow: 0 30px 60px -34px #000a, 0 0 0 1px var(--edge); }
   pre { margin: 0; white-space: pre-wrap; font: 400 1rem/1.6 var(--body); overflow-wrap: anywhere; }
   .small { font-size: .95rem; }
-  .track { margin-top: clamp(64px, 8vw, 120px); display: grid; grid-template-columns: 5fr 7fr; gap: 28px clamp(28px, 4vw, 72px); border-top: 1px solid var(--line); padding-top: clamp(36px, 4vw, 64px); scroll-margin-top: 90px; } .track .head { margin: 0; align-content: start; } .clock { display: grid; gap: 20px; padding: clamp(20px, 2.6vw, 40px); }
+  .track { display: grid; grid-template-columns: 5fr 7fr; gap: 28px clamp(28px, 4vw, 72px); padding: clamp(10px, 1.6vw, 30px); } .track .head { margin: 0; align-content: start; } .clock { display: grid; gap: 20px; padding: clamp(20px, 2.6vw, 40px); }
   .days { display: flex; flex-wrap: wrap; gap: 8px; } .days :global(.w) { flex: 1 1 62px; }
   .days :global(i) { font-style: normal; display: grid; place-items: center; min-width: 58px; height: clamp(86px, 8vw, 130px); border-radius: 60px; background: var(--ground-3); font: 640 1.35rem/1 var(--display); }
   .days :global(.o) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--text-2); width: 44px; font-size: 1rem; }

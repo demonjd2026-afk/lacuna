@@ -29,7 +29,7 @@ export function passages(pages: string[], size = 60, step = 40) {
 }
 
 export async function secondLook(pages: string[], rules: RuleId[], tell: (s: string) => void): Promise<Near[]> {
-  tell('Fetching the reading model (about 34 MB, once)');
+  tell('Fetching the reading model (about 57 MB, once)');
   const { pipeline, env } = await import(/* @vite-ignore */ LIB);
   env.allowRemoteModels = false; env.allowLocalModels = true; env.localModelPath = '/models/'; env.useBrowserCache = false;
   env.backends.onnx.wasm.wasmPaths = new URL('/vendor/transformers/', location.href).href;

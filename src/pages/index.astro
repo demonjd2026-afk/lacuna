@@ -2,6 +2,7 @@
 import Page from '../layouts/Page.astro';
 import Steps from '../components/Steps.astro';
 import Card3D from '../components/Card3D.astro';
+import Icon from '../components/Icon.astro';
 import Flow from '../components/Flow.astro';
 import PunchCard from '../components/PunchCard.astro';
 import { issuers, totals, missing, words } from '../data';
@@ -26,19 +27,19 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
     </div>
   </section>
 
-  <section class="pad">
-    <div class="wrap">
+  <nav class="spybar" aria-label="On this page"><div class="tabs" data-spy><span class="mark" aria-hidden="true"></span><a href="#board"><Icon name="board" size={18} />Scoreboard</a><a href="#half"><Icon name="half" size={18} />The missing half</a><a href="#steps"><Icon name="steps" size={18} />What to do</a><a href="#proof"><Icon name="proof" size={18} />How we know</a><a href="#cards"><Icon name="card" size={18} />Your card</a></div></nav>
+
+  <section class="stage" id="board">
       <div class="head">
         <h2>Every hole is something you were not told</h2>
         <p class="soft">{totals.checks} checks, {issuers.length} issuers, <b data-count={totals.missing}>{totals.missing}</b> gaps. Each mark is backed by a page you can open.</p>
       </div>
       <PunchCard />
-    </div>
   </section>
 
-  <section class="torn">
+  <section class="stage torn" id="half">
     <canvas aria-hidden="true"></canvas>
-    <div class="wrap">
+    <div>
       <h2 data-rise>One paragraph. They print half of it.</h2>
       <blockquote cite="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13155">
         <span class="kept">“Changes in charges shall be made only with prospective effect giving prior notice of at least one month.</span>
@@ -48,28 +49,22 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
     </div>
   </section>
 
-  <section class="pad">
-    <div class="wrap">
-      <div class="head"><h2>From fee hike to closed card</h2></div>
+  <section class="stage" id="steps">
+      <div class="head"><h2>From fee hike to closed card</h2><p class="soft">Three steps. Pick one to see it.</p></div>
       <Steps />
-    </div>
   </section>
 
-  <section class="ledger-lead pad">
-    <div class="wrap">
-      <div class="head side"><h2>You cannot point at a missing sentence</h2><p class="soft">So we built Lacuna to doubt itself. Every page is read twice, every quote is proved, and a gap counts only when both readings agree. <a href="/method">Read the full method</a></p></div>
+  <section class="stage" id="proof">
+      <div class="head"><h2>You cannot point at a missing sentence</h2><p class="soft">So we built Lacuna to doubt itself. Every page is read twice, every quote is proved, and a gap counts only when both readings agree. <a href="/method">Read the full method</a></p></div>
       <Flow />
-    </div>
   </section>
 
-  <section class="wall pad">
-    <div class="wrap">
+  <section class="stage wall" id="cards">
       <div class="head"><h2>Hold your card up to the light</h2><p class="soft">Each slot is one of the ten points. Where the terms say nothing, the light comes through.</p></div>
       <ul data-rise="each">
         {issuers.map((i) => <li><a href={`/bank/${i.id}`} data-tilt aria-label={`${i.name}: ${missing(i).length} of 10 left out. Open the report.`}><Card3D i={i} /><span class="under"><b>{i.name}</b><span>Open the report</span></span></a></li>)}
       </ul>
       <a class="panel other" href="/check"><b>Not on the wall?</b><span class="soft">Drop in any card’s terms PDF. It is read in your browser.</span><span class="btn">Check my card</span></a>
-    </div>
   </section>
 </Page>
 <script define:vars={{ banks, RULE_TEXT }}>window.__lacuna = { banks, text: RULE_TEXT };</script>
@@ -89,7 +84,7 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
   let scene: Awaited<ReturnType<typeof mountVoid>> = null, current = banks[1];
   function layout() {
     const r = hero.getBoundingClientRect(), wide = r.width > 900;
-    const box = wide ? { x: r.width * .47, y: r.height * .05, w: r.width * .49, h: r.height * .88 } : { x: r.width * .03, y: 22, w: r.width * .94, h: 300 };
+    const box = wide ? { x: r.width * .47, y: r.height * .05, w: r.width * .49, h: r.height * .88 } : { x: r.width * .03, y: 6, w: r.width * .94, h: 290 };
     const unit = Math.min(box.w, box.h) * (wide ? .125 : .13);
     const spots = SPOTS[current.gaps.length] ?? SPOTS[5];
     const holes: Hole[] = spots.map(([x, y, s]) => ({ x: box.x + x * box.w, y: box.y + y * box.h, r: Math.max(s * unit, wide ? 58 : 43) }));
@@ -114,7 +109,7 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
   new ResizeObserver(layout).observe(hero);
 </script>
 <style>
-  .hero { position: relative; min-height: calc(100dvh - 85px); display: grid; align-items: center; padding: 48px 0; }
+  .hero { position: relative; min-height: calc(100dvh - 85px); display: grid; align-items: center; padding: 40px 0 104px; }
   .hero canvas { -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .9s; }
   .hero.ready canvas { opacity: 1; }
   .labels { position: absolute; inset: 0; pointer-events: none; }
@@ -130,7 +125,8 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
   .pick button:hover { background: var(--line); }
   .pick button[aria-checked=true] { background: var(--on); color: var(--on-text); }
   .say { margin-top: 18px; }
-  .torn { position: relative; isolation: isolate; background: var(--flare); color: var(--ink); padding-block: clamp(56px, 7vw, 120px); }
+  html .torn { isolation: isolate; background: var(--flare); color: var(--ink); }
+  .spybar { position: sticky; top: 85px; z-index: 15; display: flex; justify-content: center; padding: 12px 12px 0; margin-top: -76px; pointer-events: none; } .spybar .tabs { pointer-events: auto; background: color-mix(in srgb, var(--ground) 93%, transparent); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -22px #000c; }
   .torn canvas { position: absolute; inset: 0; z-index: -1; max-width: none; opacity: 0; transition: opacity .6s; } .torn canvas.on { opacity: 1; }
   .torn h2 { margin-bottom: clamp(28px, 4vw, 60px); }
   blockquote { margin: 0; font: 540 clamp(1.4rem, 2.85vw, 3.2rem)/1.2 var(--display); letter-spacing: -.025em; }
@@ -139,16 +135,15 @@ const banks = issuers.map((i) => ({ id: i.id, name: i.name, gaps: missing(i).map
   .lost em { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 640 1.05rem/1 var(--body); letter-spacing: 0; background: var(--paper); color: var(--ink); padding: 16px 24px; border-radius: 12px; box-shadow: 0 14px 34px -12px #0009; white-space: nowrap; transition: top .5s var(--ease), scale .3s; }
   .lost:hover em { scale: 1.05; }
   .lost[aria-expanded=true] span { background: transparent; color: var(--ink); } .lost[aria-expanded=true] em { top: calc(100% + 46px); left: 0; translate: 0 -50%; }
-  .hero ~ .pad { padding-block: clamp(56px, 6vw, 104px); }
   .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 72px); margin-top: clamp(96px, 8vw, 130px); font-size: 1.12rem; } .notes p { border-top: 2px solid var(--ink); padding-top: 16px; }
-.side { grid-template-columns: 1.3fr 1fr; gap: 20px clamp(28px, 5vw, 90px); align-items: end; } .ledger-lead { padding-top: 0 !important; }
-  .wall { overflow: clip; padding-top: 0 !important; }
+  .wall { overflow: clip; }
   .wall ul { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(44px, 4.6vw, 84px) clamp(30px, 4.4vw, 80px); padding: 10px clamp(6px, 1.4vw, 26px) 0; }
   .wall li a { display: grid; gap: 30px; text-decoration: none; } .under { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; } .under b { font: 600 1.3rem/1.1 var(--display); letter-spacing: -.02em; } .under span { color: var(--text-2); text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--line); transition: color .2s, text-decoration-color .2s; } .wall li a:hover .under span { color: var(--text); text-decoration-color: var(--gap); }
   .other { display: grid; grid-template-columns: auto 1fr auto; gap: 14px 34px; align-items: center; padding: 24px 28px; margin-top: clamp(48px, 5vw, 84px); text-decoration: none; } .other b { font: 600 clamp(1.3rem, 1.8vw, 1.8rem)/1.1 var(--display); letter-spacing: -.02em; }
   @media (max-width: 900px) {
-    .hero { padding-top: 372px; align-items: start; min-height: 0; } .hero canvas { height: 360px !important; bottom: auto; }
-    .copy > * { max-width: none; } .notes, .side { grid-template-columns: 1fr !important; } .wall ul { grid-template-columns: 1fr 1fr; } .other { grid-template-columns: 1fr; justify-items: start; }
+    .hero { padding-top: 322px; align-items: start; min-height: 0; } .hero canvas { height: 312px !important; bottom: auto; }
+    .copy > * { max-width: none; } .notes { grid-template-columns: 1fr; } .spybar { margin-top: 0; justify-content: start; } .hero { padding-bottom: 20px; } .wall ul { grid-template-columns: 1fr 1fr; } .other { grid-template-columns: 1fr; justify-items: start; }
   }
-  @media (max-width: 620px) { .wall ul { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .spybar { top: 66px; padding-top: 8px; } .stage { scroll-margin-top: 146px; } .pick button { min-height: 44px; }
+    .wall ul { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 26px 26px 30px; scrollbar-width: none; } .wall li { flex: 0 0 82%; scroll-snap-align: center; } .wall li a { gap: 26px; } .other .btn { width: 100%; } }
 </style>

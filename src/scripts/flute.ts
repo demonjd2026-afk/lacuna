@@ -26,7 +26,7 @@ void main(){
   gl_FragColor = vec4(mix(dark, day, uLight), 1.);
 }`;
 export function mountFlute(canvas: HTMLCanvasElement, hot: boolean) {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = matchMedia('(prefers-reduced-motion: reduce), (hover: none)').matches; // one still frame on phones saves battery
   let renderer: Renderer;
   try { renderer = new Renderer({ canvas, dpr: 1, alpha: false, antialias: false }); } catch { return; }
   const gl = renderer.gl; if (!gl) return;
@@ -34,11 +34,21 @@ export function mountFlute(canvas: HTMLCanvasElement, hot: boolean) {
   const program = new Program(gl, { vertex, fragment, uniforms: { uRes: { value: [1, 1] }, uTime: { value: 40 }, uLight: { value: light() }, uHot: { value: hot ? 1 : 0 }, uShift: { value: 0 } } });
   const mesh = new Mesh(gl, { geometry: new Triangle(gl), program }), box = hot ? canvas.parentElement! : document.documentElement;
   let seen = true, last = 0, raf = 0;
-  const draw = () => { program.uniforms.uShift.value = hot ? 0 : scrollY * .22; renderer.render({ scene: mesh }); };
-  const size = () => { const w = hot ? box.clientWidth : innerWidth, h = hot ? box.clientHeight : innerHeight; renderer.setSize(w, h); program.uniforms.uRes.value = [w, h]; draw(); };
+  const draw = () => { program.uniforms.uShift.value = hot || still ? 0 : scrollY * .22; renderer.render({ scene: mesh }); };
+  const size = () => { const w = hot ? box.clientWidth : innerWidth, h = hot ? box.clientHeight : still ? Math.max(innerHeight, screen.height) : innerHeight; // tall enough for when a phone hides its address bar
+    renderer.setSize(w, h); program.uniforms.uRes.value = [w, h]; draw(); };
   const frame = (t: number) => { if (t - last > 30) { last = t; program.uniforms.uTime.value = 40 + t / 1000; draw(); } raf = seen && !document.hidden && !still ? requestAnimationFrame(frame) : 0; };
   const go = () => { raf ||= requestAnimationFrame(frame); };
-  size(); go(); canvas.classList.add('on');
+  size();
+  if (still && !hot) {
+    // Phones: keep one picture of the background and let the graphics chip go idle.
+    const paint = () => { draw(); canvas.toBlob((b) => { if (!b) return; const old = pic.src; pic.src = URL.createObjectURL(b); if (old) URL.revokeObjectURL(old); }, 'image/webp', .9); };
+    const pic = new Image(); pic.alt = ''; pic.className = 'aura'; pic.style.cssText = 'width:100%;height:100lvh;object-fit:cover'; pic.onload = () => pic.classList.add('on');
+    canvas.replaceWith(pic); paint();
+    addEventListener('themechange', () => { program.uniforms.uLight.value = light(); paint(); });
+    return;
+  }
+  go(); canvas.classList.add('on');
   hot ? new ResizeObserver(size).observe(box) : addEventListener('resize', size);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); }).observe(canvas);
   document.addEventListener('visibilitychange', go);

@@ -12,7 +12,7 @@ if (!calm) {
     const to = Number(e.dataset.count);
     inView(e, () => { animate(0, to, { duration: 1.1, ease: [.2, .8, .2, 1], onUpdate: (v) => { e.textContent = String(Math.round(v)); } }); });
   });
-  document.querySelectorAll<HTMLElement>('.cells').forEach((t) => {
+  if (innerWidth > 620) document.querySelectorAll<HTMLElement>('.cells').forEach((t) => {
     const marks = [...t.querySelectorAll<HTMLElement>('.missing b')]; if (t.getBoundingClientRect().top < innerHeight * .7) return;
     marks.forEach((m) => { m.style.transform = 'scaleY(0)'; });
     inView(t, () => { animate(marks, { scaleY: [0, 1] }, { delay: stagger(.035, { startDelay: .25 }), type: 'spring', stiffness: 260, damping: 17 }).then(() => marks.forEach((m) => { m.style.transform = ''; })); }, { amount: .3 });

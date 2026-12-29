@@ -1,5 +1,6 @@
 ---
 import { issuers, count, pageLink } from '../data';
+import Icon from './Icon.astro';
 import { RULES } from '../data/rules';
 const label = { stated: 'Stated', partial: 'Partly stated', missing: 'Left out' };
 const detail = Object.fromEntries(issuers.map((i) => [i.id, { name: i.name, rows: Object.fromEntries(RULES.map((r) => { const f = i.findings[r.id]; return [r.id, { v: f.verdict, q: f.quote, p: f.page, n: f.note, u: pageLink(i, f.page), para: r.para[i.kind] }]; })) }]));
@@ -10,15 +11,15 @@ const rules = Object.fromEntries(RULES.map((r) => [r.id, { t: r.title, g: r.give
     <div class="scroll" tabindex="0" role="region" aria-label="Scoreboard, scrolls sideways on small screens">
       <table>
         <caption class="vh">Which of ten RBI points each issuer’s card terms state</caption>
-        <thead><tr><th scope="col">Issuer</th>{RULES.map((r) => <th scope="col" class="r"><span>{r.short}</span></th>)}<th scope="col" class="n">Left out</th></tr></thead>
+        <thead><tr><th scope="col">Issuer</th>{RULES.map((r) => <th scope="col" class="r"><Icon name={r.id} size={21} /><span>{r.short}</span></th>)}<th scope="col" class="n">Left out</th></tr></thead>
         <tbody>
           {issuers.map((i) => (
             <tr>
               <th scope="row"><a href={`/bank/${i.id}`}>{i.name}</a></th>
               {RULES.map((r) => { const v = i.findings[r.id].verdict; return (
-                <td><button class:list={['cell', v]} data-i={i.id} data-r={r.id} aria-label={`${i.name}, ${r.short}: ${label[v]}`}><b></b></button></td>
+                <td><button class:list={['cell', v]} data-i={i.id} data-r={r.id} aria-label={`${i.name}, ${r.short}: ${label[v]}`}><b></b><Icon name={r.id} size={17} /></button></td>
               ); })}
-              <td class="n">{count(i, 'missing')}</td>
+              <td class="n">{count(i, 'missing')}<em> left out</em></td>
             </tr>
           ))}
         </tbody>
@@ -31,7 +32,9 @@ const rules = Object.fromEntries(RULES.map((r) => [r.id, { t: r.title, g: r.give
       <li class="tip soft">Select any mark to see the proof.</li>
     </ul>
   </div>
+  <button class="veil" tabindex="-1" aria-hidden="true"></button>
   <aside class="proof panel" aria-live="polite" hidden>
+    <button class="shut" aria-label="Close"><Icon name="close" size={22} /></button>
     <p class="who"></p><h3></h3><p class="gives"></p>
     <div class="says"><p class="said"></p><p class="noted soft"></p></div>
     <div class="row"><a class="btn quiet src" target="_blank" rel="noopener"></a><a class="btn bank"></a></div>
@@ -40,6 +43,9 @@ const rules = Object.fromEntries(RULES.map((r) => [r.id, { t: r.title, g: r.give
 <script define:vars={{ detail, rules }}>
   const board = document.querySelector('.board'), proof = board.querySelector('.proof');
   const $ = (s) => proof.querySelector(s);
+  const small = matchMedia('(max-width: 620px)'); let from;
+  const shut = () => { board.classList.remove('up'); from?.focus({ preventScroll: true }); from = null; };
+  $('.shut').addEventListener('click', shut); board.querySelector('.veil').addEventListener('click', shut); addEventListener('keydown', (e) => { if (e.key === 'Escape' && board.classList.contains('up')) shut(); });
   function open(btn, move) {
     board.querySelector('.cell[aria-pressed]')?.removeAttribute('aria-pressed');
     btn.setAttribute('aria-pressed', 'true');
@@ -50,20 +56,21 @@ const rules = Object.fromEntries(RULES.map((r) => [r.id, { t: r.title, g: r.give
     $('.noted').textContent = d.n || ''; $('.noted').hidden = !d.n;
     $('.src').href = d.u; $('.src').textContent = d.p ? 'Open page ' + d.p : 'Open the document';
     $('.bank').href = '/bank/' + btn.dataset.i; $('.bank').textContent = 'See the full report';
-    if (move && innerWidth < 1100) proof.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (small.matches && move) { board.classList.add('up'); $('.shut').focus({ preventScroll: true }); from = btn; }
+    else if (move && innerWidth < 1100) proof.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   board.addEventListener('click', (e) => { const b = e.target.closest('.cell'); if (b) open(b, true); });
   open(board.querySelector('.cell[data-i=hdfc][data-r=exit]'), false);
 </script>
 <style>
-  .board { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 25vw, 470px); gap: clamp(28px, 3vw, 56px); align-items: start; }
-  .card { padding: 26px 26px 20px; }
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) clamp(292px, 22vw, 460px); gap: clamp(16px, 1.5vw, 32px); align-items: start; }
+  .card { padding: 26px 24px 20px; }
   .board > * { min-width: 0; }
   .scroll { overflow-x: auto; overscroll-behavior-x: contain; }
-  table { border-collapse: collapse; width: 100%; min-width: 860px; }
-  thead th { font-weight: 560; font-size: .9rem; text-align: left; vertical-align: bottom; padding: 0 4px 14px; line-height: 1.2; color: var(--text-2); }
+  table { border-collapse: collapse; width: 100%; min-width: 780px; }
+  thead th { font-weight: 560; font-size: .9rem; text-align: left; vertical-align: top; padding: 0 4px 14px; line-height: 1.2; color: var(--text-2); }
   thead th:first-child { padding-left: 2px; }
-  thead .r { text-align: center; font-size: .82rem; min-width: 68px; } .r span { display: block; max-width: 11ch; margin-inline: auto; }
+  thead .r { text-align: center; font-size: .8rem; min-width: 60px; padding-inline: 2px; } .r :global(.ico) { margin: 0 auto 9px; color: var(--pill); } :global(html[data-theme='light']) .r :global(.ico) { color: var(--ok-ink); } .r span { display: block; max-width: 11ch; margin-inline: auto; }
   tbody tr { border-top: 1px solid var(--line); }
   tbody th { text-align: left; font: 640 1.06rem/1.1 var(--body); padding: 10px 12px 10px 2px; white-space: nowrap; }
   tbody th a { text-decoration-color: var(--line); }
@@ -89,5 +96,17 @@ const rules = Object.fromEntries(RULES.map((r) => [r.id, { t: r.title, g: r.give
   .says { background: color-mix(in srgb, var(--ground) 60%, transparent); padding: 16px 18px; border-radius: 12px; display: grid; gap: 8px; }
   .noted { font-size: .95rem; }
   @media (max-width: 1100px) { .board { grid-template-columns: 1fr; } .proof { position: static; } }
-  @media (max-width: 560px) { .card { padding: 20px 14px; } tbody th { position: sticky; left: 0; background: var(--ground-2); z-index: 1; } .tip { margin: 0; } }
+  .cell :global(.ico), .n em, .shut, .veil { display: none; } em { font-style: normal; }
+  @media (max-width: 620px) {
+    .card { padding: 6px 14px 18px; } .scroll { overflow: visible; } table, tbody { display: block; min-width: 0; } thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 18px 0; } tbody tr:first-child { border-top: 0; }
+    tbody th { grid-column: 1 / 4; padding: 0; align-self: center; font-size: 1.15rem; } .n { order: -1; grid-column: 4 / 6; grid-row: 1; padding: 0; font: 600 1rem/1.2 var(--body); align-self: center; color: var(--alert); } .n em { display: inline; }
+    td:not(.n) { padding: 0; } .cell { min-width: 0; height: 70px; align-content: center; gap: 9px; border-radius: 14px; background: color-mix(in srgb, var(--pill) 9%, transparent); } .cell.missing { background: #05061a; box-shadow: inset 0 0 0 1.5px var(--gap); }
+    .cell :global(.ico) { display: block; color: var(--text-2); } .cell.missing :global(.ico) { color: #ffcf70; } .cell b { width: 30px; height: 11px; } .cell.partial b { background: linear-gradient(90deg, var(--pill) 50%, transparent 50%); } .cell[aria-pressed] b { transform: none; }
+    .cell { -webkit-tap-highlight-color: transparent; } .cell:active { scale: .95; }
+    .proof { position: fixed; top: auto; align-content: start; z-index: 41; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-height: 82dvh; overflow: auto; padding: 26px 22px; background: var(--ground-2) !important; transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform .42s var(--ease), visibility .42s; } .up .proof { transform: none; visibility: visible; }
+    .shut { display: grid; place-items: center; position: absolute; right: 12px; top: 12px; width: 46px; height: 46px; border: 0; border-radius: 14px; background: var(--ground-3); } .proof h3 { padding-right: 46px; } .proof .btn { flex: 1; }
+    .veil { display: block; position: fixed; inset: 0; z-index: 40; border: 0; background: #02031299; opacity: 0; pointer-events: none; transition: opacity .3s; } .up .veil { opacity: 1; pointer-events: auto; }
+    .tip { margin: 0; }
+  }
 </style>

@@ -1,6 +1,8 @@
 ---
 import Page from '../../layouts/Page.astro';
 import Card3D from '../../components/Card3D.astro';
+import Tabs from '../../components/Tabs.astro';
+import Icon from '../../components/Icon.astro';
 import Watch from '../../components/Watch.astro';
 import { issuers, count, pageLink, words, type Issuer } from '../../data';
 import { RULES } from '../../data/rules';
@@ -22,11 +24,13 @@ const host = new URL(i.url).hostname.replace('www.', '');
     <div class="hold" data-tilt><Card3D i={i} big /></div>
   </section>
 
-  <section class="wrap sheet note">
+  <section class="stage report">
+    <Tabs label={`${i.name} report`} items={[{ id: 'left-out', label: 'Left out', icon: 'gap', n }, { id: 'stated', label: 'What it says', icon: 'says', n: 10 - n }, { id: 'close', label: 'Close this card', icon: 'card' }, { id: 'alerts', label: 'Get alerts', icon: 'bell' }]} />
+    <div class="sheet note" id="left-out">
     <h2>Not in the document</h2>
     {gaps.map(({ r, f }) => (
       <article>
-        <div class="t"><span class="v missing"></span><h3>{r.title}</h3></div>
+        <div class="t"><span class="tile missing"><Icon name={r.id} size={23} /></span><h3>{r.title}</h3></div>
         <div class="b">
           <p>{r.gives}</p>
           {f.note && <p class="soft">{f.note}</p>}
@@ -34,10 +38,12 @@ const host = new URL(i.url).hostname.replace('www.', '');
         </div>
       </article>
     ))}
-    <h2 class="next">What it does say</h2>
+    </div>
+    <div class="sheet note" id="stated">
+    <h2>What it does say</h2>
     {rest.map(({ r, f }) => (
       <article>
-        <div class="t"><span class:list={['v', f.verdict]}></span><h3>{r.title}</h3></div>
+        <div class="t"><span class:list={['tile', f.verdict]}><Icon name={r.id} size={23} /></span><h3>{r.title}</h3></div>
         <div class="b">
           <p>“{f.quote}”</p>
           {f.note && <p class="soft">{f.note}</p>}
@@ -45,19 +51,17 @@ const host = new URL(i.url).hostname.replace('www.', '');
         </div>
       </article>
     ))}
-  </section>
-
-  <section class="wrap lower">
-    <div class="close panel">
+    </div>
+    <div class="close panel" id="close">
       <h2>How to close this card</h2>
       <dl>
-        {i.close.email && <div><dt>Email</dt><dd><a href={`mailto:${i.close.email}`}>{i.close.email}</a></dd></div>}
-        {i.close.phone && <div><dt>Phone</dt><dd><a href={`tel:${i.close.phone.replace(/\s/g, '')}`}>{i.close.phone}</a></dd></div>}
-        {i.close.link && <div><dt>Online</dt><dd><a href={i.close.link} target="_blank" rel="noopener">{i.close.path}</a></dd></div>}
+        {i.close.email && <div><dt><Icon name="mail" size={18} />Email</dt><dd><a href={`mailto:${i.close.email}`}>{i.close.email}</a></dd></div>}
+        {i.close.phone && <div><dt><Icon name="contact" size={18} />Phone</dt><dd><a href={`tel:${i.close.phone.replace(/\s/g, '')}`}>{i.close.phone}</a></dd></div>}
+        {i.close.link && <div><dt><Icon name="web" size={18} />Online</dt><dd><a href={i.close.link} target="_blank" rel="noopener">{i.close.path}</a></dd></div>}
       </dl>
       <p class="soft small">Taken from the same document. Clear your dues and redeem your points first.</p>
     </div>
-    <Watch issuer={i.id} name={i.name} />
+    <div id="alerts"><Watch issuer={i.id} name={i.name} /></div>
   </section>
 </Page>
 <script define:vars={{ share: { name: i.name, n, v: RULES.map((r) => i.findings[r.id].verdict) } }}>window.__share = share;</script>
@@ -71,13 +75,12 @@ const host = new URL(i.url).hostname.replace('www.', '');
   .lead { font-size: 1.12rem; margin: 20px 0 28px; }
   .hold { padding: clamp(10px, 2vw, 36px) clamp(8px, 3vw, 50px); align-self: center; }
   .sheet { padding: clamp(24px, 4vw, 60px); }
-  .sheet h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 16px; } .next { margin-top: 56px; }
+  .sheet h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 16px; }
   article { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px 44px; padding: 24px 0; border-top: 1px solid var(--rule); }
-  .t { display: flex; gap: 16px; align-items: flex-start; } .t .v { margin-top: 3px; }
+  .t { display: flex; gap: 18px; align-items: center; align-self: start; }
   .b { display: grid; gap: 8px; } .small { font-size: .95rem; }
-  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); margin-top: clamp(56px, 8vw, 110px); }
-  .lower h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 18px; }
-  .close, .lower :global(.watch) { padding: clamp(24px, 3vw, 44px); }
-  dl { margin-bottom: 16px; } dl div { display: grid; grid-template-columns: 80px 1fr; padding: 12px 0; border-top: 1px solid var(--line); } dt { color: var(--text-2); } dd { overflow-wrap: anywhere; }
-  @media (max-width: 860px) { .intro, .lower, article { grid-template-columns: 1fr; } }
+  .report { padding: clamp(14px, 1.6vw, 28px); } .report > :global(.tabs) { margin-bottom: clamp(14px, 1.4vw, 24px); } .close h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-bottom: 18px; }
+  .close, #alerts :global(.watch) { padding: clamp(24px, 3vw, 44px); }
+  dl { margin-bottom: 16px; } dl div { display: grid; grid-template-columns: 110px 1fr; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); } dt { color: var(--text-2); display: flex; gap: 10px; align-items: center; } dd { overflow-wrap: anywhere; }
+  @media (max-width: 860px) { .intro, article { grid-template-columns: 1fr; } }
 </style>

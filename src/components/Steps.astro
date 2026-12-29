@@ -3,15 +3,23 @@
 const phases = [0, 1, 2, 3, 4, 5, 6].map((k) => ({ k, x: 42 + k * 50, off: 44 - k * 7.2 }));
 const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
 ---
-<ol class="steps" data-rise="each">
-  <li><a class="panel" href="/scoreboard">
-    <svg viewBox="0 0 480 270" aria-hidden="true">
+<svg class="defs" width="0" height="0" aria-hidden="true">
       <defs>
         <radialGradient id="cor" r=".5"><stop offset=".52" stop-color="#ffd884"/><stop offset=".66" stop-color="#ff8238" stop-opacity=".55"/><stop offset="1" stop-color="#ff4a75" stop-opacity="0"/></radialGradient>
         <linearGradient id="fl" x2="1" y2="1"><stop stop-color="#ffd884"/><stop offset=".5" stop-color="#ff9a3f"/><stop offset="1" stop-color="#ff5470"/></linearGradient>
         <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#8f97ff" stop-opacity="0"/><stop offset="1" stop-color="#8f97ff" stop-opacity=".42"/></linearGradient>
         <clipPath id="pg"><rect x="96" y="14" width="288" height="256" rx="10"/></clipPath>
-      </defs>
+      </defs></svg>
+<div class="steps">
+  <div class="tabs tall" role="tablist" aria-label="Three steps" aria-orientation="vertical" data-tablist>
+    <span class="mark" aria-hidden="true"></span>
+    <button role="tab" type="button" id="tab-see" aria-controls="see" aria-selected="true" tabindex="0"><i>1</i><span><strong>See the holes</strong><small>Open your issuer’s report, or drop in any card’s terms PDF. It is read in your browser and never uploaded.</small></span></button>
+    <button role="tab" type="button" id="tab-send" aria-controls="send" aria-selected="false" tabindex="-1"><i>2</i><span><strong>Send the letter</strong><small>It quotes the exact paragraph for your issuer and asks for closure without a fee.</small></span></button>
+    <button role="tab" type="button" id="tab-count" aria-controls="count" aria-selected="false" tabindex="-1"><i>3</i><span><strong>Start the clock</strong><small>They have seven working days. After that, if you owe nothing, every day of delay is money to you.</small></span></button>
+  </div>
+  <div class="view">
+  <div id="see" class="scene rim">
+    <svg viewBox="0 0 480 270" aria-hidden="true">
       <rect x="120" y="26" width="288" height="256" rx="10" class="back" transform="rotate(5 264 150)"/>
       <rect x="96" y="14" width="288" height="256" rx="10" class="sheet"/>
       <g clip-path="url(#pg)">
@@ -22,8 +30,9 @@ const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
       </g>
       <text x="286" y="110" class="lab">Free exit</text>
     </svg>
-    <span class="t"><b>1</b><h3>See the holes</h3></span><p>Open your issuer’s report, or drop in any card’s terms PDF. It is read in your browser and never uploaded.</p></a></li>
-  <li><a class="panel" href="/exit">
+    <a class="btn" href="/scoreboard">Open the scoreboard</a>
+  </div>
+  <div id="send" class="scene rim">
     <svg viewBox="0 0 480 270" aria-hidden="true">
       <path d="M70 128 240 32l170 96v128a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14Z" class="env-b"/>
       <g class="rise"><rect x="104" y="16" width="272" height="220" rx="8" class="sheet"/>
@@ -33,8 +42,9 @@ const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
       <path d="M70 134l170 88 170-88v122a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14Z" class="env"/><path d="M76 266 212 206M404 266 268 206" class="fold"/>
       <circle cx="240" cy="220" r="46" fill="url(#cor)"/><circle cx="240" cy="220" r="24"/>
     </svg>
-    <span class="t"><b>2</b><h3>Send the letter</h3></span><p>It quotes the exact paragraph for your issuer and asks for closure without a fee.</p></a></li>
-  <li><a class="panel" href="/exit#clock">
+    <a class="btn" href="/exit">Write my exit letter</a>
+  </div>
+  <div id="count" class="scene rim">
     <svg viewBox="0 0 480 270" aria-hidden="true">
       <path d="M42 92h380" class="orbit"/>
       {phases.map(({ k, x, off }) => <g><clipPath id={`ph${k}`}><circle cx={x} cy="92" r="21"/></clipPath><circle cx={x} cy="92" r="21" fill="url(#fl)"/><circle cx={x + off} cy="92" r="21.500" clip-path={`url(#ph${k})`}/><text x={x} y="144" class="day">{k + 1}</text></g>)}
@@ -42,20 +52,20 @@ const lines = Array.from({ length: 11 }, (_, k) => 34 + k * 20);
       <circle cx="416" cy="92" r="60" fill="url(#cor)"/><circle cx="416" cy="92" r="31"/>
       <text x="240" y="226" class="money">₹500 a day</text><text x="240" y="254" class="day">after the seventh working day</text>
     </svg>
-    <span class="t"><b>3</b><h3>Start the clock</h3></span><p>They have seven working days. After that, if you owe nothing, every day of delay is money to you.</p></a></li>
-</ol>
+    <a class="btn" href="/exit#clock">Track my closure</a>
+  </div>
+  </div>
+</div>
 <style>
-  .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.4vw, 26px); }
-  a { display: grid; grid-template-rows: auto auto 1fr; gap: 14px; height: 100%; padding: 12px 12px 30px; text-decoration: none; }
-  svg { width: 100%; background: radial-gradient(90% 120% at 50% 0, var(--ground-3), var(--ground-2)); border-radius: 14px; margin-bottom: 10px; }
-  .t, p { padding-inline: 14px; } .t { display: flex; align-items: baseline; gap: 16px; } .t b { font: 640 clamp(2rem, 2.8vw, 3.2rem)/1 var(--display); background: var(--flare); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  h3 { font-size: clamp(1.5rem, 2vw, 2.2rem); } p { color: var(--text-2); font-size: 1.06rem; }
+  .defs { position: absolute; }
+  .steps { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: clamp(20px, 2.4vw, 44px); align-items: stretch; }
+  .tall { flex-direction: column; width: 100%; padding: 8px; border-radius: 24px; } .tall button { flex: 1; align-items: center; gap: 22px; padding: 20px 24px; white-space: normal; text-align: left; border-radius: 17px; } .tall .mark { border-radius: 17px; }
+  .tall i { font: 600 clamp(2rem, 2.8vw, 3rem)/1 var(--display); font-stretch: 108%; min-width: .8em; color: var(--gap); } .tall span:not(.mark) { display: grid; gap: 6px; } strong { font: 600 clamp(1.25rem, 1.6vw, 1.7rem)/1.1 var(--display); letter-spacing: -.02em; } small { font-size: 1rem; line-height: 1.45; font-weight: 400; opacity: .82; }
+  .view { display: grid; } .scene { grid-area: 1 / 1; position: relative; border-radius: 24px; background: radial-gradient(90% 120% at 50% 0, var(--ground-3), var(--ground-2)); overflow: clip; display: grid; place-items: center; min-height: clamp(280px, 32vw, 560px); } .scene svg { width: min(100%, 860px); height: auto; align-self: end; } .scene .btn { position: absolute; right: 20px; bottom: 20px; }
   .sheet { fill: var(--paper); } .back { fill: var(--pill); opacity: .4; } .env { fill: #6970ea; } .env-b { fill: #4349b8; } .fold { stroke: #8f97ff; stroke-width: 2; fill: none; }
   .ln path { stroke: var(--rule); stroke-width: 7; stroke-linecap: round; }
   text { text-anchor: middle; font-family: var(--display); } .lab { fill: #fff1d6; font-size: 15px; font-weight: 600; } .para { fill: #0c0e2b; font-size: 18px; font-weight: 640; } .day { fill: var(--text-2); font-size: 16px; font-weight: 520; } .money { fill: var(--text); font-size: 48px; font-weight: 660; letter-spacing: -.04em; }
   .orbit { fill: none; stroke: var(--line); stroke-width: 1.5; }
   .scan { animation: scan 5.5s infinite cubic-bezier(.5, 0, .5, 1); } @keyframes scan { 0%, 8% { transform: translateY(0); } 78%, 100% { transform: translateY(345px); } }
-  .rise { transition: transform .6s var(--ease); } a:hover .rise { transform: translateY(-9px); }
-  a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
-  @media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr; } .scene .btn { position: static; margin: 16px; justify-self: start; } .tall button { padding: 16px; } }
 </style>

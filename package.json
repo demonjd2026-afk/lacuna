@@ -17,6 +17,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",
     "@fontsource-variable/mona-sans": "^6.0.1",
+    "@lucide/astro": "^1.96.0",
     "astro": "^7.5.4",
     "motion": "^15.0.3",
     "ogl": "^1.0.11",

@@ -84,7 +84,7 @@ const isLight = () => (document.documentElement.dataset.theme === 'light' ? 1 : 
 export async function mountVoid(canvas: HTMLCanvasElement, text: string) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer: Renderer;
-  try { renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio, 2), alpha: false, antialias: false }); }
+  try { renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2), alpha: false, antialias: false }); }
   catch { return null; }
   const gl = renderer.gl; if (!gl) return null;
   await document.fonts.ready;
