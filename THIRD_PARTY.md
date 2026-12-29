@@ -7,3 +7,4 @@
 | `public/vendor/transformers/ort-*` | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | as shipped with Transformers.js 3.7.5 | MIT |
 | `public/vendor/tesseract/*.js` | [Tesseract.js](https://github.com/naptha/tesseract.js) and its core | 6.0.1, core 6.0.0 | Apache-2.0 |
 | `public/vendor/tesseract/eng.traineddata.gz` | [Tesseract English data](https://github.com/tesseract-ocr/tessdata_best) | 4.0.0 | Apache-2.0 |
+| `src/components/LinkedIn.astro` | [Tabler Icons](https://github.com/tabler/tabler-icons) | 3.64.0 | MIT |

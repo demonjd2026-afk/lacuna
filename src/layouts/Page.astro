@@ -66,12 +66,14 @@ const og = Astro.site ? new URL(image, Astro.site).href : image;
           <li><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13155">RBI rules for banks</a></li>
           <li><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12956">RBI rules for other issuers</a></li>
           <li><a href="https://cms.rbi.org.in">RBI complaint portal</a></li>
-          <li><a href="https://github.com/demonjd2026-afk/lacuna">Code and data on GitHub</a></li>
         </ul></nav>
       </div>
       <div class="wrap fine">
         <p>“Left out” means we did not find it in that document. It does not mean the issuer broke a rule, and the point may be covered elsewhere. This is information, not legal advice. Lacuna is independent and is not connected to RBI or any card issuer.</p>
-        <p>Built by <a href="https://www.linkedin.com/in/jayanth-dolai-7b115213a/" rel="author">Jayanth Dolai</a> for IRYS Prove &amp; Build</p>
+        <div class="credit">
+          <a class="maker" href="https://www.linkedin.com/in/jayanth-dolai-7b115213a/" rel="author noopener" target="_blank" aria-label="Built by Jayanth Dolai, LinkedIn profile, opens in a new tab"><Icon name="linkedin" size={20} /><span><small>Built by</small>Jayanth Dolai</span></a>
+          <p class="maker"><Icon name="trophy" size={20} /><span><small>Built for</small>IRYS Presents Prove &amp; Build Hackathon</span></p>
+        </div>
       </div>
     </footer>
     <script>
