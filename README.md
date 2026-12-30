@@ -116,9 +116,16 @@ You can point at a sentence that exists. You can't point at one that doesn't. So
 
 ## How it is built
 
-<p align="center"><img src="docs/architecture.png" alt="Lacuna architecture: an audit before release, checks in the visitor's browser, and small endpoints on Cloudflare" width="100%"></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+  <img src="docs/architecture.png" alt="Lacuna architecture. Three inputs flow to three answers: six card terms are audited before release into the scoreboard, your card's PDF is checked in your browser into a card report, and a bank message is read in your browser into an answer, a letter and a clock. Cloudflare is used only for the optional AI reader, sign-ups and daily counts." width="100%">
+</picture>
 
-**Your browser does the heavy work.** Pages are static and served from Cloudflare's edge, so checking a PDF costs the server nothing, however many people use it.
+Read it left to right: three things go in, three answers come out.
+
+- **Your browser does the reading.** Pages are static, so checking a PDF costs the server nothing, however many people use it.
+- **AI never makes the decision.** The optional AI reader gets a masked message and may only copy words out. Anything not in your message is dropped before ordinary code decides.
+- **There is one small database.** It holds watch list emails, daily totals and anonymous limit counts.
 
 <details>
 <summary><b>Where each part lives</b></summary>
