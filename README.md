@@ -1,102 +1,175 @@
-<p align="center"><img src="public/og.png" alt="Lacuna: your card contract has holes in it" width="100%"></p>
-
 <p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff8238">
-  <img alt="Astro" src="https://img.shields.io/badge/Astro-7-8f97ff">
-  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-ffcf70">
-  <img alt="Tests: Vitest" src="https://img.shields.io/badge/tests-Vitest-4a50c9">
-  <img alt="IRYS Prove and Build" src="https://img.shields.io/badge/IRYS-Prove%20%26%20Build-ff4a75">
+  <a href="https://youtu.be/0R7zvpBcXiw"><img src="docs/demo.webp" alt="Lacuna. One sentence is missing: six card contracts, 277 pages, none tell you this. Watch the demo, 2 minutes 37 seconds." width="100%"></a>
 </p>
 
-# Lacuna
+<h1 align="center">Lacuna</h1>
 
-**Find what your contract left out.**
+<p align="center"><b>Find what your credit card contract left out.</b></p>
 
-When an Indian bank raises its credit card charges, RBI lets you close the card without paying a closure fee. We read the card terms of six issuers. **None of them mentions it.**
+<p align="center">
+  <a href="https://lacuna.jayanthdolai.workers.dev"><img alt="Open the live app" src="https://img.shields.io/badge/Open_the_live_app-ffcf70?style=for-the-badge&logo=cloudflare&logoColor=0c0e2b"></a>
+  <a href="https://youtu.be/0R7zvpBcXiw"><img alt="Watch the demo" src="https://img.shields.io/badge/Watch_the_demo-ff4a2e?style=for-the-badge&logo=youtube&logoColor=white"></a>
+  <a href="https://lacuna.jayanthdolai.workers.dev/scoreboard"><img alt="See the scoreboard" src="https://img.shields.io/badge/See_the_scoreboard-4a50c9?style=for-the-badge"></a>
+</p>
 
-Lacuna checks card terms against ten points in RBI's card rules, shows the page behind every finding, and writes the closure letter.
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff8238"></a>
+  <img alt="Built with Astro 7" src="https://img.shields.io/badge/Astro-7-8f97ff">
+  <img alt="Runs on Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-ffcf70">
+  <img alt="Tested with Vitest" src="https://img.shields.io/badge/tests-Vitest-4a50c9">
+  <img alt="Made for IRYS Presents Prove and Build" src="https://img.shields.io/badge/IRYS-Prove%20%26%20Build-ff4a75">
+</p>
 
-## What we found
+<p align="center">
+  <a href="#the-missing-sentence">Finding</a> ·
+  <a href="#what-you-can-do-with-it">Product</a> ·
+  <a href="#how-it-avoids-being-wrong">Method</a> ·
+  <a href="#how-it-is-built">Architecture</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#privacy-and-security">Privacy</a>
+</p>
 
-Read on 29 December 2026, across 277 pages.
+## The missing sentence
 
-| Issuer | Free exit | Notice period | Seven-day closure | ₹500 a day | Closure link | Left out, of 10 |
+When your bank raises your card charges, RBI's paragraph 23(7) gives you two things:
+
+1. At least a month's notice.
+2. The right to close the card **with no extra closure charge**, if the change leaves you worse off. You still pay what you owe.
+
+I checked the card terms of six Indian issuers, 277 pages in all. **None of them mentions the second one.**
+
+<p align="center"><a href="https://lacuna.jayanthdolai.workers.dev/scoreboard"><img src="docs/scoreboard.webp" alt="Scoreboard of ten points across six issuers. The right to leave free is left out by all six. The full table is below." width="100%"></a></p>
+
+<details>
+<summary><b>See the results as a table</b></summary>
+<br>
+
+| Issuer | Leave free | Month's notice | 7-day closure | ₹500 a day | Closure link | Left out, of 10 |
 |---|---|---|---|---|---|---|
-| HDFC Bank | No | Yes | Yes | Yes | Yes | 1 |
-| Axis Bank | No | Yes | No | No | No | 5 |
-| IDFC FIRST Bank | No | Partly | No | Partly | Yes | 3 |
-| IndusInd Bank (premium cards) | No | No | Yes | Yes | No | 3 |
-| RBL Bank | No | No | No | No | Yes | 4 |
-| SBI Card | No | Partly | No | No | No | 5 |
+| HDFC Bank | **No** | Yes | Yes | Yes | Yes | 1 |
+| Axis Bank | **No** | Yes | No | No | No | 5 |
+| IDFC FIRST Bank | **No** | Partly | No | Partly | Yes | 3 |
+| IndusInd Bank (premium cards) | **No** | No | Yes | Yes | No | 3 |
+| RBL Bank | **No** | No | No | No | Yes | 4 |
+| SBI Card | **No** | Partly | No | No | No | 5 |
 
-"No" means we did not find it in that issuer's Most Important Terms and Conditions. It does not mean the issuer broke a rule, and the point may be covered in another document.
+The other gaps: Axis Bank and SBI Card leave out the RBI Ombudsman, and IDFC FIRST Bank leaves out what happens to an unused card.
 
-## What it does
+</details>
 
-- **Scoreboard.** Every issuer against every point. Select a mark to see the quote and open the page.
-- **By point.** The same checks turned round, so you can see which rights go missing most often.
-- **Quick search.** Press Ctrl+K or ⌘K to jump to any issuer, rule or page.
-- **Check my card.** Drop in any card's terms PDF. It is read inside your browser and never uploaded. No PDF to hand? **Try a sample** uses a made-up card.
-- **Fee alert.** Paste a message from your bank. It finds what is changing, checks you got a month's notice, spots scam signs and says whether you can leave free.
-- **Exit desk.** Writes a closure letter that quotes the right paragraph, then counts seven working days and the ₹500 a day due after that.
-- **Watch list.** Leave an email to hear when an issuer's terms change. Sign-ups are open; alerts are not running yet.
+> [!NOTE]
+> "Left out" means it wasn't in that issuer's Most Important Terms and Conditions on 29 December 2026. It doesn't mean the issuer broke a rule, and the point may be written in another document.
+
+## See it work
+
+Type or paste the message your bank sent. The answer builds as you go.
+
+<p align="center"><a href="https://lacuna.jayanthdolai.workers.dev/alert"><img src="docs/fee-alert.gif" alt="A made-up fee message is typed in. Lacuna answers that you can leave free, and that 11 days' notice is shorter than the month RBI asks for." width="100%"></a></p>
+
+## What you can do with it
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://lacuna.jayanthdolai.workers.dev/alert"><img src="docs/screen-alert.webp" alt="Fee alert showing You can leave free" width="100%"></a>
+<h3>Fee alert</h3>
+Paste a bank message. See what is changing, whether you got a month's notice, whether it looks like a scam, and whether you can leave free.
+</td>
+<td width="50%" valign="top">
+<a href="https://lacuna.jayanthdolai.workers.dev/scoreboard"><img src="docs/screen-board.webp" alt="Scoreboard with a quote from HDFC Bank's terms" width="100%"></a>
+<h3>Scoreboard</h3>
+Compare six issuers on ten points. Select any mark to read the exact words and open the bank's own page.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://lacuna.jayanthdolai.workers.dev/check"><img src="docs/screen-check.webp" alt="Check my card showing three of ten points not found in a made-up sample" width="100%"></a>
+<h3>Check my card</h3>
+Drop in any card's terms. The PDF is read inside your browser and never uploaded. No PDF to hand? Try the made-up sample.
+</td>
+<td width="50%" valign="top">
+<a href="https://lacuna.jayanthdolai.workers.dev/exit"><img src="docs/screen-exit.webp" alt="Exit desk writing a closure letter" width="100%"></a>
+<h3>Exit desk</h3>
+Get a closure letter with the right RBI paragraph in it. Then track the seven working days, and the ₹500 a day due after that if you owe nothing.
+</td>
+</tr>
+</table>
+
+There is also a quick search (<kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>⌘</kbd> <kbd>K</kbd>) and a watch list for changes to an issuer's terms. Watch list sign-ups are open, but alerts aren't running yet.
 
 ## How it avoids being wrong
 
-You can point at a sentence that exists. You cannot point at one that does not, so most of the work went into not inventing gaps.
+You can point at a sentence that exists. You can't point at one that doesn't. So most of the work went into not inventing gaps.
 
-1. **Two readings.** Each page is read as text and again as a picture. IndusInd's PDF stores 3,685 words but shows 7,481. A gap counts only if both readings miss it.
-2. **Proof.** Every quote must be on the page it cites. `npm run verify` checks this against the live PDFs.
-3. **Honest limits.** The checker spots PDFs that draw words as shapes, and says not to rely on the result until the second reading is done.
-4. **AI points, code decides.** Fee alert works without AI. If you ask for the AI reader, an open model (`gpt-oss-120b` on Cloudflare) may only copy out words from the message. We drop any quote that is not really there, and our own code works out amounts, dates and the answer.
-5. **No model decides alone.** An open Hugging Face model (`bge-small-en-v1.5`) can search by meaning and show the closest passage. It never changes a verdict.
+| Safeguard | What it does |
+|---|---|
+| **Every page is read twice** | Once as text, once as a picture. IndusInd's PDF stores 3,685 words but shows 7,481. Text alone would have reported five gaps there. The real number is three. |
+| **Every yes has proof** | Each quote must be on the page it cites. `npm run verify` checks them against the banks' live PDFs. |
+| **AI points, code decides** | Fee alert works without AI. If you ask for the AI reader, an open model may only copy words out of your message. Quotes that aren't really there are dropped, and ordinary code works out the dates, amounts and answer. |
+| **Search never changes a result** | A small open model can find the closest passage by meaning, and leaves the judging to you. |
+| **It admits its limits** | If a PDF hides its words inside pictures, the checker tells you not to rely on the result until the second reading is done. |
 
-On these six documents the engine agrees with our published answers on 60 of 60 checks. Its patterns were tuned on the same documents, so treat that as a regression test, not as accuracy on new ones.
+> [!IMPORTANT]
+> The checker agrees with the published findings on 60 of 60 checks, but its patterns were tuned on those same six documents. Treat that as a regression test, not as accuracy on new contracts.
 
-## AI used
-
-Claude read the contracts, drafted the findings and wrote most of the code. The safeguard is that every quote can be checked against the issuer's own page. If you find a point we missed, open an issue with the page number.
+**AI used:** Claude read the contracts, drafted the findings and wrote most of the code. That is why every quote links to a page you can check. Found a point I missed? [Open an issue](https://github.com/demonjd2026-afk/lacuna/issues) with the page number.
 
 ## How it is built
 
-![Lacuna architecture: an audit before release, checks in the visitor's browser, and two small endpoints on Cloudflare](docs/architecture.png)
+<p align="center"><img src="docs/architecture.png" alt="Lacuna architecture: an audit before release, checks in the visitor's browser, and small endpoints on Cloudflare" width="100%"></p>
 
-| Part | Where | Runs on |
+**Your browser does the heavy work.** Pages are static and served from Cloudflare's edge, so checking a PDF costs the server nothing, however many people use it.
+
+<details>
+<summary><b>Where each part lives</b></summary>
+<br>
+
+| Part | Code | Runs on |
 |---|---|---|
-| Rule engine | `src/engine` | Browser, tests |
-| Findings and rules | `src/data` | Built into static pages |
-| Second reading, search by meaning | `src/scripts/ocr.ts`, `semantic.ts` | Browser, with models served from this site |
-| 3D cards, ribbed glass, bending text | `src/components/Card3D.astro`, `src/scripts/flute.ts`, `void.ts` | Browser (CSS 3D, WebGL) |
+| Contract checker | `src/engine/index.ts` | Browser, tests |
 | Bank message reader | `src/engine/notice.ts` | Browser |
-| Optional AI reader | `src/pages/api/read.ts` | Cloudflare Workers AI |
-| Letter and deadline maths | `src/scripts/exit.ts` | Browser |
+| Findings and rules | `src/data` | Built into static pages |
+| Second reading | `src/scripts/ocr.ts` | Browser, Tesseract.js |
+| Search by meaning | `src/scripts/semantic.ts` | Browser, `bge-small-en-v1.5` |
+| Letter and deadlines | `src/scripts/exit.ts` | Browser |
+| Optional AI reader | `src/pages/api/read.ts` | Cloudflare Workers AI, `gpt-oss-120b` |
 | Sign-ups and daily counts | `src/pages/api` | Cloudflare Workers, D1 |
 
-Pages are static and served from Cloudflare's edge. Reading a PDF costs the server nothing, because the visitor's browser does the work.
+The browser models are served from this site, not from a third party.
 
-Icons are from [Lucide](https://lucide.dev) (ISC).
+</details>
 
 ## Run it
 
 Needs Node 22 or later.
 
 ```bash
+git clone https://github.com/demonjd2026-afk/lacuna.git
+cd lacuna
 npm install
-npm run db:local
-npm run dev
-npm test
+npm run db:local   # sets up the local database
+npm run dev        # starts the site
+npm test           # runs the tests
 ```
 
-## Privacy
+## Privacy and security
 
-PDFs, letters and closure dates stay on your device. So do messages you paste into Fee alert, unless you press "Ask the AI reader". Then we remove names, card digits, phone numbers, emails and links, send the rest to Cloudflare Workers AI, and keep nothing. The server stores an email and issuer if you join the watch list, and daily counts of checks and AI readings. Nothing else.
-
-## Security
-
-- Every page has a content policy that blocks scripts from anywhere else. Your browser makes no requests to other sites; the models it runs are in this repo.
-- Sign-ups accept same-site requests only, have an exact daily limit per visitor, and use bound database queries. The limit is kept in one of 65,536 shared buckets for the day, so no address is stored.
-- `npm audit` reports no known vulnerabilities as of 30 December 2026.
+- **Your files stay with you.** PDFs, letters and closure dates never leave your device.
+- **Messages stay too, unless you press "Ask the AI reader".** Then names, card digits, phone numbers, emails and links are removed, the rest goes to Cloudflare Workers AI, and nothing is kept.
+- **The server stores very little:** an email and issuer if you join the watch list, plus daily counts.
+- **No outside scripts.** A content policy blocks them on every page, and your browser makes no requests to other sites.
+- **Limits without tracking.** Daily limits use 65,536 shared buckets, so no address is stored.
+- **Dependencies:** `npm audit` found no known vulnerabilities on 30 December 2026.
 
 ## Licence
 
-MIT. The card terms belong to their issuers; this repo holds short quotes and links, not copies. Bundled models and readers are listed in [THIRD_PARTY.md](THIRD_PARTY.md). This is information, not legal advice. Lacuna is not connected to RBI or any card issuer.
+[MIT](LICENSE). The card terms belong to their issuers, and this repo holds short quotes and links, not copies. Bundled models and readers are listed in [THIRD_PARTY.md](THIRD_PARTY.md). Icons are from [Lucide](https://lucide.dev) and [Tabler](https://tabler.io/icons).
+
+This is information, not legal advice. Lacuna isn't connected to RBI or any card issuer.
+
+<p align="center">
+  <br>
+  Built by <a href="https://www.linkedin.com/in/jayanth-dolai-7b115213a/"><b>Jayanth Dolai</b></a> for <b>IRYS Presents Prove &amp; Build</b>
+  <br><br>
+  <a href="https://lacuna.jayanthdolai.workers.dev"><b>Read what your contract left out</b></a>
+</p>
